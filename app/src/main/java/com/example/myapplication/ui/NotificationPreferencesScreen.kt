@@ -46,12 +46,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.myapplication.data.NotificationSettings
 import com.example.myapplication.ui.theme.AgriTheme
 import com.example.myapplication.ui.theme.MyApplicationTheme
 
 @Composable
 fun NotificationPreferencesScreen(
     modifier: Modifier = Modifier,
+    initialSettings: NotificationSettings = NotificationSettings(),
+    onSettingsChanged: (NotificationSettings) -> Unit = {},
     onBackClick: () -> Unit = {},
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
@@ -59,10 +62,21 @@ fun NotificationPreferencesScreen(
     onNavigatePetani: () -> Unit = {},
     onScanClick: () -> Unit = {}
 ) {
-    var systemAlerts by remember { mutableStateOf(true) }
-    var cropReminders by remember { mutableStateOf(true) }
-    var weeklyReports by remember { mutableStateOf(true) }
-    var appUpdates by remember { mutableStateOf(false) }
+    var systemAlerts by remember(initialSettings) { mutableStateOf(initialSettings.systemAlerts) }
+    var cropReminders by remember(initialSettings) { mutableStateOf(initialSettings.cropReminders) }
+    var weeklyReports by remember(initialSettings) { mutableStateOf(initialSettings.weeklyReports) }
+    var appUpdates by remember(initialSettings) { mutableStateOf(initialSettings.appUpdates) }
+
+    fun emitSettings() {
+        onSettingsChanged(
+            NotificationSettings(
+                systemAlerts = systemAlerts,
+                cropReminders = cropReminders,
+                weeklyReports = weeklyReports,
+                appUpdates = appUpdates
+            )
+        )
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -132,7 +146,10 @@ fun NotificationPreferencesScreen(
                     iconBg = AgriTheme.colors.redAlertBg,
                     iconTint = AgriTheme.colors.redAccent,
                     isChecked = systemAlerts,
-                    onCheckedChange = { systemAlerts = it }
+                    onCheckedChange = {
+                        systemAlerts = it
+                        emitSettings()
+                    }
                 )
             }
 
@@ -145,7 +162,10 @@ fun NotificationPreferencesScreen(
                     iconBg = AgriTheme.colors.mintBg,
                     iconTint = AgriTheme.colors.primary,
                     isChecked = cropReminders,
-                    onCheckedChange = { cropReminders = it }
+                    onCheckedChange = {
+                        cropReminders = it
+                        emitSettings()
+                    }
                 )
             }
 
@@ -158,7 +178,10 @@ fun NotificationPreferencesScreen(
                     iconBg = AgriTheme.colors.yellowWarnBg,
                     iconTint = AgriTheme.colors.amberText,
                     isChecked = weeklyReports,
-                    onCheckedChange = { weeklyReports = it }
+                    onCheckedChange = {
+                        weeklyReports = it
+                        emitSettings()
+                    }
                 )
             }
 
@@ -171,7 +194,10 @@ fun NotificationPreferencesScreen(
                     iconBg = AgriTheme.colors.blueInfoBg,
                     iconTint = AgriTheme.colors.blueAccent,
                     isChecked = appUpdates,
-                    onCheckedChange = { appUpdates = it }
+                    onCheckedChange = {
+                        appUpdates = it
+                        emitSettings()
+                    }
                 )
             }
 

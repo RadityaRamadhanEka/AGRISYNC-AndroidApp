@@ -65,6 +65,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.util.Patterns
+import com.example.myapplication.data.UserProfile
 import com.example.myapplication.ui.theme.AgriTheme
 import com.example.myapplication.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.delay
@@ -74,6 +76,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun EditProfileScreen(
     modifier: Modifier = Modifier,
+    initialProfile: UserProfile = UserProfile(),
+    onSaveProfile: (UserProfile) -> Unit = {},
     onBackClick: () -> Unit = {},
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
@@ -81,9 +85,9 @@ fun EditProfileScreen(
     onNavigatePetani: () -> Unit = {},
     onScanClick: () -> Unit = {}
 ) {
-    var fullName by remember { mutableStateOf("Raditya") }
-    var email by remember { mutableStateOf("raditya@agrisync.com") }
-    var farmRole by remember { mutableStateOf("Farm Manager") }
+    var fullName by remember(initialProfile) { mutableStateOf(initialProfile.fullName) }
+    var email by remember(initialProfile) { mutableStateOf(initialProfile.email) }
+    var farmRole by remember(initialProfile) { mutableStateOf(initialProfile.farmRole) }
 
     var isSaving by remember { mutableStateOf(false) }
     var showPhotoBottomSheet by remember { mutableStateOf(false) }
@@ -249,7 +253,8 @@ fun EditProfileScreen(
                         value = farmRole,
                         onValueChange = { farmRole = it },
                         icon = Icons.Outlined.Badge,
-                        keyboardType = KeyboardType.Text
+                        keyboardType = KeyboardType.Text,
+                        imeAction = ImeAction.Done
                     )
                 }
             }
@@ -259,14 +264,32 @@ fun EditProfileScreen(
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
                     onClick = {
-                        if (!isSaving) {
-                            isSaving = true
-                            scope.launch {
-                                delay(1200) // Simulate saving
-                                isSaving = false
-                                snackbarHostState.showSnackbar("Profil berhasil diperbarui!")
-                                delay(500)
-                                onBackClick()
+                        val trimmedName = fullName.trim()
+                        val trimmedEmail = email.trim()
+                        val trimmedRole = farmRole.trim().ifEmpty { "Farm Manager" }
+                        when {
+                            trimmedName.isEmpty() -> scope.launch {
+                                snackbarHostState.showSnackbar("Nama lengkap tidak boleh kosong")
+                            }
+                            trimmedEmail.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(trimmedEmail).matches() -> scope.launch {
+                                snackbarHostState.showSnackbar("Format email tidak valid")
+                            }
+                            !isSaving -> {
+                                isSaving = true
+                                scope.launch {
+                                    delay(500)
+                                    onSaveProfile(
+                                        UserProfile(
+                                            fullName = trimmedName,
+                                            email = trimmedEmail,
+                                            farmRole = trimmedRole
+                                        )
+                                    )
+                                    isSaving = false
+                                    snackbarHostState.showSnackbar("Profil berhasil diperbarui!")
+                                    delay(350)
+                                    onBackClick()
+                                }
                             }
                         }
                     },
@@ -361,7 +384,8 @@ private fun ProfileInputField(
     value: String,
     onValueChange: (String) -> Unit,
     icon: ImageVector,
-    keyboardType: KeyboardType
+    keyboardType: KeyboardType,
+    imeAction: ImeAction = ImeAction.Next
 ) {
     Column(
         modifier = Modifier.fillMaxWidth()
@@ -398,7 +422,7 @@ private fun ProfileInputField(
             singleLine = true,
             keyboardOptions = KeyboardOptions(
                 keyboardType = keyboardType,
-                imeAction = ImeAction.Next
+                imeAction = imeAction
             )
         )
     }

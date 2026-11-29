@@ -57,6 +57,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -71,6 +72,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     isDarkMode: Boolean = false,
     onToggleDarkMode: (Boolean) -> Unit = {},
+    userName: String = "Raditya",
+    userRole: String = "Farm Manager",
     onNavigateToEditProfile: () -> Unit = {},
     onNavigateToDeviceConnectivity: () -> Unit = {},
     onNavigateToNotificationPreferences: () -> Unit = {},
@@ -81,6 +84,21 @@ fun SettingsScreen(
     onScanClick: () -> Unit = {},
     onSignOut: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val appVersionLabel = remember(context) {
+        val versionName = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                context.packageManager.getPackageInfo(
+                    context.packageName,
+                    android.content.pm.PackageManager.PackageInfoFlags.of(0)
+                ).versionName
+            } else {
+                @Suppress("DEPRECATION")
+                context.packageManager.getPackageInfo(context.packageName, 0).versionName
+            }
+        }.getOrNull()
+        "AGRISYNC App v${versionName?.takeIf { it.isNotBlank() } ?: "1.0"}"
+    }
     var showSignOutDialog by remember { mutableStateOf(false) }
     var showSecuritySheet by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState()
@@ -128,7 +146,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Raditya - Farm Manager",
+                            text = "${userName.ifBlank { "Raditya" }} - ${userRole.ifBlank { "Farm Manager" }}",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
                             color = AgriTheme.colors.textSecondary
@@ -306,7 +324,7 @@ fun SettingsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "AGRISYNC App v1.4.2",
+                        text = appVersionLabel,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Normal,
                         color = AgriTheme.colors.textMuted

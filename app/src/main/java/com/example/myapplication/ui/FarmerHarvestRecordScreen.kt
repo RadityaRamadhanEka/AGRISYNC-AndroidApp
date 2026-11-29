@@ -1,5 +1,7 @@
 package com.example.myapplication.ui
 
+import com.example.myapplication.data.AgriCalculations
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -530,15 +532,6 @@ fun WeeklyBarColumn(label: String, fillRatio: Float, color: Color) {
     }
 }
 
-private fun daysInHarvestMonth(monthZeroBased: Int, year: Int): Int {
-    return when (monthZeroBased) {
-        0, 2, 4, 6, 7, 9, 11 -> 31
-        3, 5, 8, 10 -> 30
-        1 -> if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) 29 else 28
-        else -> 31
-    }
-}
-
 // ---------------------------------------------------------------------------
 // HARVEST DATE PICKER MODAL (Figma Node 90:639)
 // ---------------------------------------------------------------------------
@@ -559,7 +552,7 @@ fun HarvestDatePickerModal(
 
     val monthNames = listOf("Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember")
-    val maxDays = daysInHarvestMonth(currentMonth, currentYear)
+    val maxDays = AgriCalculations.daysInMonth(currentMonth, currentYear)
     val clampedSelectedDay = selectedDay.coerceIn(1, maxDays)
 
     Dialog(

@@ -10,6 +10,8 @@ import android.os.Build
 import androidx.camera.core.ImageProxy
 import androidx.core.graphics.get
 import androidx.core.graphics.scale
+import com.example.myapplication.data.AgriCalculations
+import com.example.myapplication.data.FoliageHealthTier
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -214,71 +216,60 @@ fun analyzePlantBitmapPreview(
         val greenRatio = greenSamples.toFloat() / totalSamples
         val yellowRatio = yellowSamples.toFloat() / totalSamples
         val brownRatio = brownSamples.toFloat() / totalSamples
-        val foliageRatio = greenRatio + yellowRatio + brownRatio
-        val coveragePercent = (foliageRatio * 100f).roundToInt().coerceIn(0, 100)
+        val assessment = AgriCalculations.classifyFoliageRatios(
+            greenRatio = greenRatio,
+            yellowRatio = yellowRatio,
+            brownRatio = brownRatio
+        )
 
-        if (foliageRatio < 0.08f) {
-            return undetectedLeafResult(coveragePercent = coveragePercent, source = source)
-        }
-
-        val healthyShare = (greenRatio / foliageRatio).coerceIn(0f, 1f)
-        val yellowShare = (yellowRatio / foliageRatio).coerceIn(0f, 1f)
-        val brownShare = (brownRatio / foliageRatio).coerceIn(0f, 1f)
-
-        return when {
-            healthyShare >= 0.72f && brownRatio < 0.12f -> {
-                val normalized = ((healthyShare - 0.72f) / 0.28f).coerceIn(0f, 1f)
-                val score = (84 + normalized * 13f).roundToInt().coerceIn(84, 97)
-                val spad = 38.0f + normalized * 8.5f
+        return when (assessment.tier) {
+            FoliageHealthTier.UNDETECTED -> {
+                undetectedLeafResult(coveragePercent = assessment.coveragePercent, source = source)
+            }
+            FoliageHealthTier.HEALTHY -> {
                 PlantScanResult(
                     title = "Tanaman Terindikasi Sehat",
                     subtitle = "Mode Uji Visual • Siap Integrasi AI",
-                    healthScore = score,
-                    healthLabel = "$score% Sangat Sehat",
+                    healthScore = assessment.healthScore,
+                    healthLabel = "${assessment.healthScore}% Sangat Sehat",
                     badgeText = "Optimal",
                     isHealthy = true,
                     isPlantDetected = true,
-                    spadEstimate = String.format(java.util.Locale.US, "%.1f", spad),
+                    spadEstimate = String.format(java.util.Locale.US, "%.1f", assessment.spad),
                     nitrogenStatus = "Normal",
-                    foliageCoverage = "$coveragePercent%",
+                    foliageCoverage = "${assessment.coveragePercent}%",
                     recommendation = "Dominasi pigmen hijau daun terlihat merata dan segar. Pertahankan jadwal penyiraman serta nutrisi EC di rentang ideal.",
                     source = source
                 )
             }
-            yellowRatio >= brownRatio -> {
-                val severity = yellowShare.coerceIn(0f, 1f)
-                val score = (78 - severity * 20f).roundToInt().coerceIn(58, 78)
-                val spad = (35.0f - severity * 9.0f).coerceIn(26.0f, 35.0f)
+            FoliageHealthTier.CHLOROSIS -> {
                 PlantScanResult(
                     title = "Indikasi Klorosis Daun",
                     subtitle = "Mode Uji Visual • Perlu Cek Nutrisi",
-                    healthScore = score,
-                    healthLabel = "$score% Perlu Perhatian",
+                    healthScore = assessment.healthScore,
+                    healthLabel = "${assessment.healthScore}% Perlu Perhatian",
                     badgeText = "Waspada",
                     isHealthy = false,
                     isPlantDetected = true,
-                    spadEstimate = String.format(java.util.Locale.US, "%.1f", spad),
+                    spadEstimate = String.format(java.util.Locale.US, "%.1f", assessment.spad),
                     nitrogenStatus = "Rendah",
-                    foliageCoverage = "$coveragePercent%",
+                    foliageCoverage = "${assessment.coveragePercent}%",
                     recommendation = "Terdeteksi area daun menguning. Periksa kecukupan unsur Nitrogen, pH media, dan level EC nutrisi tanaman Anda.",
                     source = source
                 )
             }
-            else -> {
-                val severity = brownShare.coerceIn(0f, 1f)
-                val score = (64 - severity * 22f).roundToInt().coerceIn(42, 64)
-                val spad = (32.0f - severity * 10.0f).coerceIn(22.0f, 32.0f)
+            FoliageHealthTier.STRESS -> {
                 PlantScanResult(
                     title = "Indikasi Bercak / Stres Daun",
                     subtitle = "Mode Uji Visual • Perlu Pemeriksaan",
-                    healthScore = score,
-                    healthLabel = "$score% Stres / Bercak",
+                    healthScore = assessment.healthScore,
+                    healthLabel = "${assessment.healthScore}% Stres / Bercak",
                     badgeText = "Periksa",
                     isHealthy = false,
                     isPlantDetected = true,
-                    spadEstimate = String.format(java.util.Locale.US, "%.1f", spad),
+                    spadEstimate = String.format(java.util.Locale.US, "%.1f", assessment.spad),
                     nitrogenStatus = "Waspada",
-                    foliageCoverage = "$coveragePercent%",
+                    foliageCoverage = "${assessment.coveragePercent}%",
                     recommendation = "Terdeteksi area kecokelatan atau kering pada daun. Periksa kemungkinan bercak jamur, kelembapan berlebih, atau paparan panas, lalu lanjut ke Rekomendasi AI.",
                     source = source
                 )

@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.myapplication.data.AgriSyncPreferences
 import com.example.myapplication.ui.ActivityLogScreen
 import com.example.myapplication.ui.AgriSyncHomeScreen
 import com.example.myapplication.ui.AiRecommendationScreen
@@ -53,7 +54,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var isDarkMode by rememberSaveable { mutableStateOf(false) }
+            val prefs = remember { AgriSyncPreferences(applicationContext) }
+            var isDarkMode by rememberSaveable { mutableStateOf(prefs.isDarkMode) }
+            var userProfile by remember { mutableStateOf(prefs.getUserProfile()) }
+            var notificationSettings by remember { mutableStateOf(prefs.getNotificationSettings()) }
+            var isIotAutoMode by rememberSaveable { mutableStateOf(prefs.isIotAutoMode) }
+            var customDevices by remember { mutableStateOf(prefs.getCustomDeviceSerials()) }
             var backStack by rememberSaveable { mutableStateOf(intArrayOf(10)) }
             var showWelcomeHelpDialog by remember { mutableStateOf(false) }
 
@@ -78,10 +84,12 @@ class MainActivity : ComponentActivity() {
             }
 
             fun completeAuth() {
+                prefs.isLoggedIn = true
                 backStack = intArrayOf(0)
             }
 
             fun signOut() {
+                prefs.clearSession()
                 backStack = intArrayOf(12)
             }
 
@@ -104,7 +112,9 @@ class MainActivity : ComponentActivity() {
                 ) {
                     when (currentScreen) {
                         10 -> SplashScreen(
-                            onSplashFinished = { backStack = intArrayOf(11) }
+                            onSplashFinished = {
+                                backStack = if (prefs.isLoggedIn) intArrayOf(0) else intArrayOf(11)
+                            }
                         )
                         11 -> OnboardingScreen(
                             onOnboardingFinished = { navigateTo(12) },
@@ -118,11 +128,19 @@ class MainActivity : ComponentActivity() {
                         )
                         13 -> LoginScreen(
                             onAuthSuccess = { completeAuth() },
+                            onAuthenticated = { name, email ->
+                                prefs.saveAuthenticatedUser(name, email)
+                                userProfile = prefs.getUserProfile()
+                            },
                             onNavigateToRegister = { backStack = intArrayOf(12, 14) },
                             onBackClick = { popBack(fallback = 12) }
                         )
                         14 -> RegisterScreen(
                             onAuthSuccess = { completeAuth() },
+                            onAuthenticated = { name, email ->
+                                prefs.saveAuthenticatedUser(name, email)
+                                userProfile = prefs.getUserProfile()
+                            },
                             onNavigateToLogin = { backStack = intArrayOf(12, 13) },
                             onBackClick = { popBack(fallback = 12) }
                         )
@@ -135,7 +153,9 @@ class MainActivity : ComponentActivity() {
                             onNavigateToControl = { navigateRootTab(8) },
                             onNavigateToPetani = { navigateRootTab(15) },
                             onNavigateToSettings = { navigateTo(16) },
-                            onNavigateToScan = { navigateTo(20) }
+                            onNavigateToScan = { navigateTo(20) },
+                            userName = userProfile.fullName,
+                            userRole = userProfile.farmRole
                         )
                         1 -> AnalyticsDetailScreen(
                             onBackClick = { popBack() },
@@ -215,7 +235,12 @@ class MainActivity : ComponentActivity() {
                             onNavigateAnalitik = { navigateRootTab(1) },
                             onNavigateEnergy = { navigateTo(9) },
                             onNavigatePetani = { navigateRootTab(15) },
-                            onScanClick = { navigateTo(20) }
+                            onScanClick = { navigateTo(20) },
+                            initialAutoMode = isIotAutoMode,
+                            onAutoModeChanged = { enabled ->
+                                isIotAutoMode = enabled
+                                prefs.isIotAutoMode = enabled
+                            }
                         )
                         9 -> EnergyOverviewScreen(
                             onBackClick = { popBack(fallback = 8) },
@@ -233,7 +258,12 @@ class MainActivity : ComponentActivity() {
                         )
                         16 -> SettingsScreen(
                             isDarkMode = isDarkMode,
-                            onToggleDarkMode = { isDarkMode = it },
+                            onToggleDarkMode = { enabled ->
+                                isDarkMode = enabled
+                                prefs.isDarkMode = enabled
+                            },
+                            userName = userProfile.fullName,
+                            userRole = userProfile.farmRole,
                             onNavigateToEditProfile = { navigateTo(17) },
                             onNavigateToDeviceConnectivity = { navigateTo(18) },
                             onNavigateToNotificationPreferences = { navigateTo(19) },
@@ -245,6 +275,11 @@ class MainActivity : ComponentActivity() {
                             onSignOut = { signOut() }
                         )
                         17 -> EditProfileScreen(
+                            initialProfile = userProfile,
+                            onSaveProfile = { updated ->
+                                prefs.saveUserProfile(updated)
+                                userProfile = prefs.getUserProfile()
+                            },
                             onBackClick = { popBack(fallback = 16) },
                             onNavigateHome = { navigateRootTab(0) },
                             onNavigateControl = { navigateRootTab(8) },
@@ -253,6 +288,10 @@ class MainActivity : ComponentActivity() {
                             onScanClick = { navigateTo(20) }
                         )
                         18 -> DeviceConnectivityScreen(
+                            customDevices = customDevices,
+                            onAddDevice = { serial ->
+                                customDevices = prefs.addCustomDeviceSerial(serial)
+                            },
                             onBackClick = { popBack(fallback = 16) },
                             onNavigateHome = { navigateRootTab(0) },
                             onNavigateControl = { navigateRootTab(8) },
@@ -261,6 +300,11 @@ class MainActivity : ComponentActivity() {
                             onScanClick = { navigateTo(20) }
                         )
                         19 -> NotificationPreferencesScreen(
+                            initialSettings = notificationSettings,
+                            onSettingsChanged = { updated ->
+                                notificationSettings = updated
+                                prefs.saveNotificationSettings(updated)
+                            },
                             onBackClick = { popBack(fallback = 16) },
                             onNavigateHome = { navigateRootTab(0) },
                             onNavigateControl = { navigateRootTab(8) },

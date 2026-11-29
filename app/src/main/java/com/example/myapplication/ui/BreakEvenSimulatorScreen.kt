@@ -1,5 +1,7 @@
 package com.example.myapplication.ui
 
+import com.example.myapplication.data.AgriCalculations
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -626,14 +628,14 @@ private fun BreakEvenThresholdCard(
                 )
 
                 // Live Profit/Loss Estimation Banner
-                val deltaKg = currentHarvestKg - bepKg
-                val estimatedNetRp = (deltaKg * 14200f).toInt()
+                val projection = AgriCalculations.calculateBepProjection(currentHarvestKg, bepKg)
+                val estimatedNetRp = projection.estimatedNetRp
                 val formattedNet = java.text.NumberFormat
                     .getIntegerInstance(java.util.Locale.forLanguageTag("id-ID"))
                     .format(kotlin.math.abs(estimatedNetRp))
                 val projectionText = when {
-                    estimatedNetRp > 0 -> "Proyeksi Untung: +Rp $formattedNet"
-                    estimatedNetRp < 0 -> "Proyeksi Defisit: -Rp $formattedNet"
+                    projection.isProfit -> "Proyeksi Untung: +Rp $formattedNet"
+                    !projection.isBreakEven -> "Proyeksi Defisit: -Rp $formattedNet"
                     else -> "Tepat di Titik Impas (Rp 0)"
                 }
                 Text(

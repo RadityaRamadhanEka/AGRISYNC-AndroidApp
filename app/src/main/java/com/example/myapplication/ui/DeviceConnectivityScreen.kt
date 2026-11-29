@@ -54,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +79,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun DeviceConnectivityScreen(
     modifier: Modifier = Modifier,
+    customDevices: List<String> = emptyList(),
+    onAddDevice: (String) -> Unit = {},
     onBackClick: () -> Unit = {},
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
@@ -187,6 +190,20 @@ fun DeviceConnectivityScreen(
                         iconTint = AgriTheme.colors.blueAccent,
                         onOptionsClick = { selectedDeviceForOptions = "PH Sensor Kit" }
                     )
+
+                    customDevices.forEach { serial ->
+                        DeviceCardItem(
+                            title = serial,
+                            statusText = "Online",
+                            batteryText = "100%",
+                            signalText = "Strong",
+                            zoneText = "Custom",
+                            icon = Icons.Outlined.Memory,
+                            iconBg = AgriTheme.colors.mintBg,
+                            iconTint = AgriTheme.colors.primary,
+                            onOptionsClick = { selectedDeviceForOptions = serial }
+                        )
+                    }
                 }
             }
 
@@ -305,8 +322,22 @@ fun DeviceConnectivityScreen(
         var manualSerial by remember { mutableStateOf("") }
         var isScanning by remember { mutableStateOf(false) }
 
+        LaunchedEffect(isScanning) {
+            if (isScanning) {
+                delay(1000)
+                val scannedSerial = "AGRI-QR-${101 + customDevices.size}"
+                onAddDevice(scannedSerial)
+                isScanning = false
+                showAddDeviceModal = false
+                snackbarHostState.showSnackbar("Perangkat $scannedSerial berhasil terhubung!")
+            }
+        }
+
         AlertDialog(
-            onDismissRequest = { showAddDeviceModal = false },
+            onDismissRequest = {
+                isScanning = false
+                showAddDeviceModal = false
+            },
             title = {
                 Text(
                     text = "Tambah Perangkat IoT",
@@ -329,14 +360,8 @@ fun DeviceConnectivityScreen(
                             .height(110.dp)
                             .clip(RoundedCornerShape(16.dp))
                             .background(AgriTheme.colors.mintBg)
-                            .clickable {
+                            .clickable(enabled = !isScanning) {
                                 isScanning = true
-                                scope.launch {
-                                    delay(1000)
-                                    isScanning = false
-                                    showAddDeviceModal = false
-                                    snackbarHostState.showSnackbar("Perangkat baru berhasil terhubung!")
-                                }
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -376,11 +401,15 @@ fun DeviceConnectivityScreen(
             },
             confirmButton = {
                 Button(
+                    enabled = manualSerial.isNotBlank(),
                     onClick = {
-                        if (manualSerial.isNotBlank()) {
+                        val trimmed = manualSerial.trim()
+                        if (trimmed.isNotEmpty()) {
+                            onAddDevice(trimmed)
+                            isScanning = false
                             showAddDeviceModal = false
                             scope.launch {
-                                snackbarHostState.showSnackbar("Perangkat $manualSerial ditambahkan!")
+                                snackbarHostState.showSnackbar("Perangkat $trimmed ditambahkan!")
                             }
                         }
                     },

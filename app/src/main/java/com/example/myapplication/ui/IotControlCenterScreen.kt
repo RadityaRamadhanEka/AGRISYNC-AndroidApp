@@ -223,9 +223,11 @@ fun IotControlCenterScreen(
     onNavigateEnergy: () -> Unit = {},
     onNavigatePetani: () -> Unit = {},
     onScanClick: () -> Unit = {},
+    initialAutoMode: Boolean = false,
+    onAutoModeChanged: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    var isAutoMode by remember { mutableStateOf(false) }
+    var isAutoMode by remember(initialAutoMode) { mutableStateOf(initialAutoMode) }
     var filter by remember { mutableStateOf(IotFilter.ALL) }
     // Resolve theme-aware color in composable scope before capturing it in remember
     val waterAccent = AgriBlueWater
@@ -263,7 +265,16 @@ fun IotControlCenterScreen(
         ) {
             item { IotHeader(Modifier.staggeredAppear(0)) }
 
-            item { SystemModeSection(isAutoMode, { isAutoMode = it }, Modifier.staggeredAppear(1)) }
+            item {
+                SystemModeSection(
+                    isAuto = isAutoMode,
+                    onModeChange = {
+                        isAutoMode = it
+                        onAutoModeChanged(it)
+                    },
+                    modifier = Modifier.staggeredAppear(1)
+                )
+            }
 
             item { IotFilterTabs(filter, counts, { filter = it }, Modifier.staggeredAppear(2)) }
 

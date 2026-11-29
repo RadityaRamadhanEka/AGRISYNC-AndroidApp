@@ -109,6 +109,8 @@ fun AgriSyncHomeScreen(
     onNavigateToPetani: () -> Unit = {},
     onNavigateToSettings: () -> Unit = {},
     onNavigateToScan: () -> Unit = {},
+    userName: String = "Raditya",
+    userRole: String = "Smart Farm Manager",
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
@@ -142,7 +144,9 @@ fun AgriSyncHomeScreen(
             item {
                 TopHeaderSection(
                     onNavigateToSettings = onNavigateToSettings,
-                    onNavigateToAnalytics = onNavigateToAnalytics
+                    onNavigateToAnalytics = onNavigateToAnalytics,
+                    userName = userName,
+                    userRole = userRole
                 )
             }
 
@@ -195,7 +199,9 @@ fun AgriSyncHomeScreen(
 @Composable
 fun TopHeaderSection(
     onNavigateToSettings: () -> Unit = {},
-    onNavigateToAnalytics: () -> Unit = {}
+    onNavigateToAnalytics: () -> Unit = {},
+    userName: String = "Raditya",
+    userRole: String = "Smart Farm Manager"
 ) {
     // Infinite animation transition for continuous micro-interactions
     val infiniteTransition = rememberInfiniteTransition(label = "HeaderAnimations")
@@ -287,7 +293,7 @@ fun TopHeaderSection(
                         .size(12.dp)
                         .clip(CircleShape)
                         .background(AgriGreenPrimary)
-                        .border(2.dp, Color.White, CircleShape)
+                        .border(2.dp, AgriTheme.colors.surface, CircleShape)
                         .align(Alignment.BottomEnd)
                 )
             }
@@ -304,7 +310,7 @@ fun TopHeaderSection(
                     color = AgriTextMuted
                 )
                 Text(
-                    text = "Raditya",
+                    text = userName.ifBlank { "Raditya" },
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     color = AgriTextDark
@@ -316,7 +322,7 @@ fun TopHeaderSection(
                     modifier = Modifier.padding(top = 2.dp)
                 ) {
                     Text(
-                        text = "Smart Farm Manager",
+                        text = userRole.ifBlank { "Smart Farm Manager" },
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AgriGreenDark,

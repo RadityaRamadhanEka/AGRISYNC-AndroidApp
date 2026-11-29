@@ -115,6 +115,7 @@ enum class AuthMode {
 @Composable
 fun LoginScreen(
     onAuthSuccess: () -> Unit = {},
+    onAuthenticated: (name: String?, email: String) -> Unit = { _, _ -> },
     onNavigateToRegister: () -> Unit = {},
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -122,6 +123,7 @@ fun LoginScreen(
     AuthScreen(
         initialMode = AuthMode.LOGIN,
         onAuthSuccess = onAuthSuccess,
+        onAuthenticated = onAuthenticated,
         onNavigateToOtherMode = onNavigateToRegister,
         onBackClick = onBackClick,
         modifier = modifier
@@ -131,6 +133,7 @@ fun LoginScreen(
 @Composable
 fun RegisterScreen(
     onAuthSuccess: () -> Unit = {},
+    onAuthenticated: (name: String?, email: String) -> Unit = { _, _ -> },
     onNavigateToLogin: () -> Unit = {},
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -138,6 +141,7 @@ fun RegisterScreen(
     AuthScreen(
         initialMode = AuthMode.REGISTER,
         onAuthSuccess = onAuthSuccess,
+        onAuthenticated = onAuthenticated,
         onNavigateToOtherMode = onNavigateToLogin,
         onBackClick = onBackClick,
         modifier = modifier
@@ -148,6 +152,7 @@ fun RegisterScreen(
 fun AuthScreen(
     initialMode: AuthMode = AuthMode.LOGIN,
     onAuthSuccess: () -> Unit = {},
+    onAuthenticated: (name: String?, email: String) -> Unit = { _, _ -> },
     onNavigateToOtherMode: (() -> Unit)? = null,
     onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -259,6 +264,8 @@ fun AuthScreen(
                 isLoading = false
                 val successMessage = if (currentMode == AuthMode.LOGIN) "Login Berhasil!" else "Pendaftaran Berhasil!"
                 Toast.makeText(context, successMessage, Toast.LENGTH_SHORT).show()
+                val submittedName = fullName.trim().takeIf { currentMode == AuthMode.REGISTER && it.isNotEmpty() }
+                onAuthenticated(submittedName, email.trim())
                 onAuthSuccess()
             }
         }
@@ -729,6 +736,7 @@ fun AuthScreen(
                             Toast.makeText(context, "Lanjutkan dengan Google", Toast.LENGTH_SHORT).show()
                             coroutineScope.launch {
                                 delay(600)
+                                onAuthenticated(null, "")
                                 onAuthSuccess()
                             }
                         },
@@ -743,6 +751,7 @@ fun AuthScreen(
                             Toast.makeText(context, "Lanjutkan dengan Apple", Toast.LENGTH_SHORT).show()
                             coroutineScope.launch {
                                 delay(600)
+                                onAuthenticated(null, "")
                                 onAuthSuccess()
                             }
                         },
