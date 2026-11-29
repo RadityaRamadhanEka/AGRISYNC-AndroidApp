@@ -629,7 +629,7 @@ private fun BreakEvenThresholdCard(
                 val deltaKg = currentHarvestKg - bepKg
                 val estimatedNetRp = (deltaKg * 14200f).toInt()
                 val formattedNet = java.text.NumberFormat
-                    .getIntegerInstance(java.util.Locale("in", "ID"))
+                    .getIntegerInstance(java.util.Locale.forLanguageTag("id-ID"))
                     .format(kotlin.math.abs(estimatedNetRp))
                 val projectionText = when {
                     estimatedNetRp > 0 -> "Proyeksi Untung: +Rp $formattedNet"
@@ -977,103 +977,6 @@ private fun ScaleRecommendationCard(
                 }
             }
         }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 6. BOTTOM NAVIGATION BAR
-// ---------------------------------------------------------------------------
-@Composable
-private fun BreakEvenBottomBar(
-    selectedTab: Int,
-    onTabSelected: (Int) -> Unit
-) {
-    Box(
-        modifier = Modifier.fillMaxWidth(),
-        contentAlignment = Alignment.BottomCenter
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = AgriTheme.colors.surface,
-            shadowElevation = 12.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(68.dp)
-                    .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceAround,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                // Item 1: Home
-                BreakEvenNavItem(
-                    label = "Home",
-                    icon = Icons.Default.GridView,
-                    isSelected = selectedTab == 0,
-                    onClick = { onTabSelected(0) }
-                )
-
-                // Item 2: Controls
-                BreakEvenNavItem(
-                    label = "Controls",
-                    icon = Icons.Outlined.LocalFlorist,
-                    isSelected = selectedTab == 1,
-                    onClick = { onTabSelected(1) }
-                )
-
-                // Spacer for Floating Action Button
-                Spacer(modifier = Modifier.width(52.dp))
-
-                // Item 3: Analytics (Active)
-                BreakEvenNavItem(
-                    label = "Analytics",
-                    icon = Icons.Default.BarChart,
-                    isSelected = selectedTab == 2,
-                    onClick = { onTabSelected(2) }
-                )
-
-                // Item 4: Petani
-                BreakEvenNavItem(
-                    label = "Petani",
-                    icon = Icons.Default.Person,
-                    isSelected = selectedTab == 3,
-                    onClick = { onTabSelected(3) }
-                )
-}
-    }
-}
-}
-
-@Composable
-fun BreakEvenNavItem(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    isSelected: Boolean,
-    onClick: () -> Unit
-) {
-    val tint = if (isSelected) AgriTheme.colors.greenEmphasis else AgriTheme.colors.textMuted
-
-    Column(
-        modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = label,
-            tint = tint,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = label,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            color = tint
-        )
     }
 }
 

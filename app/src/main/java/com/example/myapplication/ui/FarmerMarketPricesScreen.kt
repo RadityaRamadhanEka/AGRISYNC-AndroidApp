@@ -35,7 +35,7 @@ import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -364,7 +364,7 @@ fun CommoditySparklineCard(
                 }
             }
 
-            Divider(color = AgriTheme.colors.border)
+            HorizontalDivider(color = AgriTheme.colors.border)
 
             // 7-Day Trend Chart Sparkline Curve
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

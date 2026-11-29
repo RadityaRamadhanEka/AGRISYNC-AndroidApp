@@ -8,6 +8,8 @@ import android.graphics.Matrix
 import android.net.Uri
 import android.os.Build
 import androidx.camera.core.ImageProxy
+import androidx.core.graphics.get
+import androidx.core.graphics.scale
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -140,7 +142,7 @@ private fun scaleBitmapDown(bitmap: Bitmap, maxDimension: Int): Bitmap {
     val scale = maxDimension.toFloat() / longest.toFloat()
     val targetWidth = max(1, (bitmap.width * scale).roundToInt())
     val targetHeight = max(1, (bitmap.height * scale).roundToInt())
-    return Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
+    return bitmap.scale(targetWidth, targetHeight)
 }
 
 /**
@@ -184,7 +186,7 @@ fun analyzePlantBitmapPreview(
         while (y < endY) {
             var x = startX
             while (x < endX) {
-                val pixel = readableBitmap.getPixel(x, y)
+                val pixel = readableBitmap[x, y]
                 val r = android.graphics.Color.red(pixel)
                 val g = android.graphics.Color.green(pixel)
                 val b = android.graphics.Color.blue(pixel)

@@ -52,6 +52,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -552,9 +553,9 @@ fun HarvestDatePickerModal(
     val initDay = (parsedParts.getOrNull(1)?.toIntOrNull() ?: 21).coerceIn(1, 31)
     val initYear = parsedParts.getOrNull(2)?.toIntOrNull() ?: 2026
 
-    var selectedDay by remember { mutableStateOf(initDay) }
-    var currentMonth by remember { mutableStateOf(initMonth) } // 0-based: 9 = October
-    var currentYear by remember { mutableStateOf(initYear) }
+    var selectedDay by remember { mutableIntStateOf(initDay) }
+    var currentMonth by remember { mutableIntStateOf(initMonth) } // 0-based: 9 = October
+    var currentYear by remember { mutableIntStateOf(initYear) }
 
     val monthNames = listOf("Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember")
