@@ -364,14 +364,14 @@ fun FarmerFeatureMainContent(
                             if (searchQuery.isNotEmpty()) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color(0xFFE8F5E9),
+                                    color = AgriTheme.colors.mintBg,
                                     modifier = Modifier.clickable { searchQuery = "" }
                                 ) {
                                     Text(
                                         text = "${filteredServices.size} Ditemukan • Hapus",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = Color(0xFF2E7D32),
+                                        color = AgriTheme.colors.primary,
                                         modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                                     )
                                 }
@@ -397,7 +397,7 @@ fun FarmerFeatureMainContent(
                                     Icon(
                                         imageVector = Icons.Default.Search,
                                         contentDescription = null,
-                                        tint = Color(0xFF9CA3AF),
+                                        tint = AgriTheme.colors.textMuted,
                                         modifier = Modifier.size(40.dp)
                                     )
                                     Spacer(modifier = Modifier.height(12.dp))
@@ -969,14 +969,14 @@ fun NotifikasiTaniBanner(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(CircleShape)
-                        .background(Color(0xFFF3F4F6)),
+                        .background(AgriTheme.colors.grayBgAlt),
                     contentAlignment = Alignment.Center
                 ) {
                     Box {
                         Icon(
                             imageVector = Icons.Default.NotificationsNone,
                             contentDescription = "Notifikasi",
-                            tint = Color(0xFF374151),
+                            tint = AgriTheme.colors.textPrimary,
                             modifier = Modifier.size(22.dp)
                         )
                         // Active badge dot
@@ -1000,7 +1000,7 @@ fun NotifikasiTaniBanner(
                     Text(
                         text = "3 pesan baru dari penyuluh",
                         fontSize = 12.sp,
-                        color = Color(0xFF6B7280)
+                        color = AgriTheme.colors.textSecondary
                     )
                 }
             }

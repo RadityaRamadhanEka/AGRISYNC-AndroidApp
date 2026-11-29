@@ -156,7 +156,7 @@ fun OnboardingScreen(
                             text = "AGRISYNC",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF0F291E),
+                            color = AgriTheme.colors.textPrimary,
                             letterSpacing = 1.5.sp
                         )
                     }
@@ -221,7 +221,7 @@ fun OnboardingScreen(
                                     .clickable { currentPage = index }
                                     .background(
                                         if (isSelected) Color(0xFF13EC1E)
-                                        else Color(0xFFD1D5DB)
+                                        else AgriTheme.colors.grayBorder
                                     )
                             )
                         }
@@ -242,7 +242,7 @@ fun OnboardingScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Color(0xFF13EC1E),
-                            contentColor = Color.White
+                            contentColor = Color(0xFF0D1B13)
                         ),
                         elevation = ButtonDefaults.buttonElevation(
                             defaultElevation = 6.dp,
@@ -257,13 +257,13 @@ fun OnboardingScreen(
                                 text = if (currentPage == 2) "Mulai Sekarang" else "Lanjut",
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = Color(0xFF0D1B13)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = Color(0xFF0D1B13),
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -403,7 +403,7 @@ fun OnboardingPage1Content() {
                         brush = Brush.radialGradient(
                             colors = listOf(
                                 Color(0xFF13EC1E).copy(alpha = 0.35f),
-                                Color(0xFFE8F5E9)
+                                AgriTheme.colors.mintBg
                             )
                         )
                     )
@@ -441,13 +441,13 @@ fun OnboardingPage1Content() {
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFDCFCE7)),
+                            .background(AgriTheme.colors.mintBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Thermostat,
                             contentDescription = null,
-                            tint = Color(0xFF16A34A),
+                            tint = AgriTheme.colors.primary,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -458,7 +458,7 @@ fun OnboardingPage1Content() {
                                 text = "SUHU",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF6B7280)
+                                color = AgriTheme.colors.textSecondary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Box(
@@ -495,13 +495,13 @@ fun OnboardingPage1Content() {
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFDBEAFE)),
+                            .background(AgriTheme.colors.blueInfoBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.WaterDrop,
                             contentDescription = null,
-                            tint = Color(0xFF2563EB),
+                            tint = AgriTheme.colors.blueAccent,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -512,7 +512,7 @@ fun OnboardingPage1Content() {
                                 text = "ASAM (pH)",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF6B7280)
+                                color = AgriTheme.colors.textSecondary
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Box(
@@ -549,13 +549,13 @@ fun OnboardingPage1Content() {
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFFEF3C7)),
+                            .background(AgriTheme.colors.yellowWarnBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.WbSunny,
                             contentDescription = null,
-                            tint = Color(0xFFD97706),
+                            tint = AgriTheme.colors.orangeAccent,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -565,7 +565,7 @@ fun OnboardingPage1Content() {
                             text = "CAHAYA",
                             fontSize = 8.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6B7280)
+                            color = AgriTheme.colors.textSecondary
                         )
                         Text(
                             text = "88% Optimal",
@@ -613,7 +613,7 @@ fun OnboardingPage1Content() {
                 text = "Dapatkan data akurat dari sensor IoT langsung di ponsel Anda untuk kondisi tanah, suhu, dan kelembapan secara presisi.",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF6B7280),
+                color = AgriTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp,
                 modifier = Modifier.padding(horizontal = 16.dp)
@@ -924,7 +924,7 @@ fun OnboardingPage2Content() {
                 text = "Cukup arahkan kamera ke tanaman atau aset pertanian Anda. AI akan menganalisis penyakit, nutrisi, dan memberikan tindakan perbaikan instan.",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF6B7280),
+                color = AgriTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp,
                 modifier = Modifier.padding(horizontal = 16.dp)
@@ -1086,7 +1086,7 @@ fun OnboardingPage3Content() {
                     .align(Alignment.TopEnd)
                     .offset(x = 10.dp, y = (20 + float1).dp),
                 shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                color = AgriTheme.colors.surface,
                 shadowElevation = 8.dp
             ) {
                 Row(
@@ -1097,13 +1097,13 @@ fun OnboardingPage3Content() {
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFDCFCE7)),
+                            .background(AgriTheme.colors.mintBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Storefront,
                             contentDescription = "Market",
-                            tint = Color(0xFF16A34A),
+                            tint = AgriTheme.colors.primary,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -1113,7 +1113,7 @@ fun OnboardingPage3Content() {
                             text = "PASAR DIGITAL",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6B7280)
+                            color = AgriTheme.colors.textSecondary
                         )
                         Text(
                             text = "Jual Panen Direct",
@@ -1131,7 +1131,7 @@ fun OnboardingPage3Content() {
                     .align(Alignment.BottomStart)
                     .offset(x = (-10).dp, y = (-20 + float2).dp),
                 shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                color = AgriTheme.colors.surface,
                 shadowElevation = 8.dp
             ) {
                 Row(
@@ -1142,13 +1142,13 @@ fun OnboardingPage3Content() {
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFDBEAFE)),
+                            .background(AgriTheme.colors.blueInfoBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.SupportAgent,
                             contentDescription = "Ahli",
-                            tint = Color(0xFF2563EB),
+                            tint = AgriTheme.colors.blueAccent,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -1158,7 +1158,7 @@ fun OnboardingPage3Content() {
                             text = "KONSULTASI",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6B7280)
+                            color = AgriTheme.colors.textSecondary
                         )
                         Text(
                             text = "Dokter Tanaman",
@@ -1176,7 +1176,7 @@ fun OnboardingPage3Content() {
                     .align(Alignment.BottomEnd)
                     .offset(x = 10.dp, y = (-10 + float3).dp),
                 shape = RoundedCornerShape(18.dp),
-                color = Color.White,
+                color = AgriTheme.colors.surface,
                 shadowElevation = 8.dp
             ) {
                 Row(
@@ -1187,13 +1187,13 @@ fun OnboardingPage3Content() {
                         modifier = Modifier
                             .size(34.dp)
                             .clip(CircleShape)
-                            .background(Color(0xFFFEF3C7)),
+                            .background(AgriTheme.colors.yellowWarnBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                             contentDescription = "Harga Real-Time",
-                            tint = Color(0xFFD97706),
+                            tint = AgriTheme.colors.orangeAccent,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -1203,7 +1203,7 @@ fun OnboardingPage3Content() {
                             text = "HARGA PASAR",
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF6B7280)
+                            color = AgriTheme.colors.textSecondary
                         )
                         Text(
                             text = "Update Harian",
@@ -1244,7 +1244,7 @@ fun OnboardingPage3Content() {
                 text = "Akses pembeli langsung, pantau harga pasar komoditas harian, dan berkonsultasi dengan agronomis profesional dalam satu platform terpadu.",
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color(0xFF6B7280),
+                color = AgriTheme.colors.textSecondary,
                 textAlign = TextAlign.Center,
                 lineHeight = 22.sp,
                 modifier = Modifier.padding(horizontal = 16.dp)

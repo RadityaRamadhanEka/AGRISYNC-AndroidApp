@@ -288,7 +288,7 @@ fun MarketLevelTabPill(
             text = label,
             fontSize = 14.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-            color = if (isSelected) Color.White else AgriTheme.colors.textSecondary,
+            color = if (isSelected) AgriTheme.colors.onPrimary else AgriTheme.colors.textSecondary,
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 11.dp)
         )
     }

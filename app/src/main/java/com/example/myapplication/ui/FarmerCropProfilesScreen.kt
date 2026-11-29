@@ -249,7 +249,7 @@ fun CropProfileListView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9).copy(alpha = 0.8f)
+                color = AgriTheme.colors.mintBg.copy(alpha = 0.85f)
             ) {
                 Column(
                     modifier = Modifier
@@ -268,13 +268,13 @@ fun CropProfileListView(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                color = AgriTheme.colors.surface,
+                                border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                                 shadowElevation = 1.dp,
                                 modifier = Modifier.clickable { onBackClick() }
                             ) {
                                 Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF111827), modifier = Modifier.size(20.dp))
+                                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AgriTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
                                 }
                             }
 
@@ -283,12 +283,12 @@ fun CropProfileListView(
 
                         Surface(
                             shape = CircleShape,
-                            color = Color(0xFF2E7D32),
+                            color = AgriTheme.colors.primary,
                             shadowElevation = 3.dp,
                             modifier = Modifier.clickable { onAddClick() }
                         ) {
                             Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                Icon(imageVector = Icons.Default.Add, contentDescription = "Tambah Tanaman", tint = Color.White, modifier = Modifier.size(22.dp))
+                                Icon(imageVector = Icons.Default.Add, contentDescription = "Tambah Tanaman", tint = AgriTheme.colors.onPrimary, modifier = Modifier.size(22.dp))
                             }
                         }
                     }
@@ -455,7 +455,7 @@ fun AddCropProfileFormView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9).copy(alpha = 0.8f)
+                color = AgriTheme.colors.mintBg.copy(alpha = 0.85f)
             ) {
                 Row(
                     modifier = Modifier
@@ -466,13 +466,13 @@ fun AddCropProfileFormView(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                        color = AgriTheme.colors.surface,
+                        border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                         shadowElevation = 1.dp,
                         modifier = Modifier.clickable { onBackClick() }
                     ) {
                         Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF111827), modifier = Modifier.size(20.dp))
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AgriTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
                         }
                     }
 
@@ -488,7 +488,7 @@ fun AddCropProfileFormView(
                     .padding(horizontal = 20.dp),
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(containerColor = AgriTheme.colors.surface),
-                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
@@ -497,7 +497,7 @@ fun AddCropProfileFormView(
                 ) {
                     // Komoditas / Tanaman
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Komoditas / Tanaman", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF374151))
+                        Text("Komoditas / Tanaman", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary)
                         Box {
                             OutlinedTextField(
                                 value = selectedCrop,
@@ -524,11 +524,11 @@ fun AddCropProfileFormView(
 
                     // Jumlah Bibit
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Jumlah Bibit", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF374151))
+                        Text("Jumlah Bibit", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary)
                         OutlinedTextField(
                             value = seedCount,
                             onValueChange = { seedCount = it },
-                            trailingIcon = { Text("batang", fontSize = 12.sp, color = Color(0xFF9CA3AF), modifier = Modifier.padding(end = 12.dp)) },
+                            trailingIcon = { Text("batang", fontSize = 12.sp, color = AgriTheme.colors.textMuted, modifier = Modifier.padding(end = 12.dp)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -537,11 +537,11 @@ fun AddCropProfileFormView(
 
                     // Luas Lahan
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Luas Lahan", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF374151))
+                        Text("Luas Lahan", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary)
                         OutlinedTextField(
                             value = landArea,
                             onValueChange = { landArea = it },
-                            trailingIcon = { Text("m²", fontSize = 12.sp, color = Color(0xFF9CA3AF), modifier = Modifier.padding(end = 12.dp)) },
+                            trailingIcon = { Text("m²", fontSize = 12.sp, color = AgriTheme.colors.textMuted, modifier = Modifier.padding(end = 12.dp)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -550,11 +550,11 @@ fun AddCropProfileFormView(
 
                     // Tanggal Tanam
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Tanggal Tanam", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF374151))
+                        Text("Tanggal Tanam", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary)
                         OutlinedTextField(
                             value = plantDate,
                             onValueChange = { plantDate = it },
-                            leadingIcon = { Icon(imageVector = Icons.Default.CalendarToday, contentDescription = null, tint = Color(0xFF2E7D32)) },
+                            leadingIcon = { Icon(imageVector = Icons.Default.CalendarToday, contentDescription = null, tint = AgriTheme.colors.primary) },
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -562,11 +562,11 @@ fun AddCropProfileFormView(
 
                     // Perkiraan Panen
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("Perkiraan Panen", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF374151))
+                        Text("Perkiraan Panen", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary)
                         OutlinedTextField(
                             value = estDuration,
                             onValueChange = { estDuration = it },
-                            trailingIcon = { Text("hari", fontSize = 12.sp, color = Color(0xFF9CA3AF), modifier = Modifier.padding(end = 12.dp)) },
+                            trailingIcon = { Text("hari", fontSize = 12.sp, color = AgriTheme.colors.textMuted, modifier = Modifier.padding(end = 12.dp)) },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             shape = RoundedCornerShape(16.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -583,7 +583,7 @@ fun AddCropProfileFormView(
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp),
                 shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F5E9)),
+                colors = CardDefaults.cardColors(containerColor = AgriTheme.colors.mintBg),
                 border = BorderStroke(1.dp, Color(0xFF4ADE80).copy(alpha = 0.3f))
             ) {
                 Row(
@@ -596,14 +596,17 @@ fun AddCropProfileFormView(
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Gunakan Standar IoT", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
-                            Icon(imageVector = Icons.Default.ElectricBolt, contentDescription = null, tint = Color(0xFF10B981), modifier = Modifier.size(16.dp))
+                            Icon(imageVector = Icons.Default.ElectricBolt, contentDescription = null, tint = AgriTheme.colors.primary, modifier = Modifier.size(16.dp))
                         }
-                        Text("Aktifkan monitoring otomatis untuk suhu, kelembaban, dan nutrisi via sensor.", fontSize = 11.sp, color = Color(0xFF5E8760))
+                        Text("Aktifkan monitoring otomatis untuk suhu, kelembaban, dan nutrisi via sensor.", fontSize = 11.sp, color = AgriTheme.colors.textSecondary)
                     }
                     Switch(
                         checked = isIotEnabled,
                         onCheckedChange = { isIotEnabled = it },
-                        colors = SwitchDefaults.colors(checkedThumbColor = Color.White, checkedTrackColor = Color(0xFF2E7D32))
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = AgriTheme.colors.onPrimary,
+                            checkedTrackColor = AgriTheme.colors.primary
+                        )
                     )
                 }
             }
@@ -616,7 +619,10 @@ fun AddCropProfileFormView(
                     onClick = onSavedSuccess,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AgriTheme.colors.primary,
+                        contentColor = AgriTheme.colors.onPrimary
+                    )
                 ) {
                     Row(
                         modifier = Modifier.padding(vertical = 6.dp),
@@ -652,7 +658,7 @@ fun CropDetailOverviewView(
         item {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color(0xFFE8F5E9).copy(alpha = 0.8f)
+                color = AgriTheme.colors.mintBg.copy(alpha = 0.85f)
             ) {
                 Row(
                     modifier = Modifier
@@ -663,13 +669,13 @@ fun CropDetailOverviewView(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color.White,
-                        border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                        color = AgriTheme.colors.surface,
+                        border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                         shadowElevation = 1.dp,
                         modifier = Modifier.clickable { onBackClick() }
                     ) {
                         Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF111827), modifier = Modifier.size(20.dp))
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AgriTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
                         }
                     }
 
@@ -732,7 +738,7 @@ fun CropDetailOverviewView(
                         // Bottom Radial Health Badge
                         Surface(
                             shape = RoundedCornerShape(20.dp),
-                            color = Color.White.copy(alpha = 0.9f),
+                            color = AgriTheme.colors.surface.copy(alpha = 0.94f),
                             shadowElevation = 4.dp,
                             modifier = Modifier.align(Alignment.End)
                         ) {
@@ -746,11 +752,11 @@ fun CropDetailOverviewView(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     CircularGaugeIndicator(progress = 0.96f)
-                                    Text("96%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                                    Text("96%", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary)
                                 }
 
                                 Column {
-                                    Text("KESEHATAN", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6B7280), letterSpacing = 0.5.sp)
+                                    Text("KESEHATAN", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary, letterSpacing = 0.5.sp)
                                     Text("Sangat Baik", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
                                 }
                             }

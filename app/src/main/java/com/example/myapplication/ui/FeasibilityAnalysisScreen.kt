@@ -214,8 +214,8 @@ fun FeasibilityAnalysisScreen(
                             .height(54.dp),
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = Color(0xFF2E7D32),
-                            contentColor = Color.White
+                            containerColor = AgriTheme.colors.primary,
+                            contentColor = AgriTheme.colors.onPrimary
                         ),
                         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
                     ) {
@@ -227,7 +227,7 @@ fun FeasibilityAnalysisScreen(
                             Icon(
                                 imageVector = Icons.Default.Download,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = AgriTheme.colors.onPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -235,7 +235,7 @@ fun FeasibilityAnalysisScreen(
                                 text = "Download Laporan PDF",
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = AgriTheme.colors.onPrimary
                             )
                         }
                     }
@@ -372,7 +372,7 @@ private fun MainRoiHighlightCard(
                         text = "ESTIMATED ROI",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF5E8760),
+                        color = AgriTheme.colors.textSecondary,
                         letterSpacing = 1.sp
                     )
 
@@ -384,14 +384,14 @@ private fun MainRoiHighlightCard(
                             text = "$roiValue%",
                             fontSize = 46.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF2E7D32)
+                            color = AgriTheme.colors.primary
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "/ tahun",
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF5E8760),
+                            color = AgriTheme.colors.textSecondary,
                             modifier = Modifier.padding(bottom = 6.dp)
                         )
                     }
@@ -399,7 +399,7 @@ private fun MainRoiHighlightCard(
                     // Badge "Above Market Average"
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = Color(0xFF4ADE80).copy(alpha = 0.15f)
+                        color = AgriTheme.colors.mintBg
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
@@ -409,14 +409,14 @@ private fun MainRoiHighlightCard(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                                 contentDescription = null,
-                                tint = Color(0xFF2E7D32),
+                                tint = AgriTheme.colors.primary,
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = "Above Market Average",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF2E7D32)
+                                color = AgriTheme.colors.primary
                             )
                         }
                     }
@@ -556,7 +556,7 @@ private fun BehindTheScenesSection() {
                 text = "Rincian Dibalik Layar",
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF111827)
+                color = AgriTheme.colors.textPrimary
             )
 
             Icon(

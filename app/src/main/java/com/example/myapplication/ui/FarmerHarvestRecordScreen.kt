@@ -125,7 +125,7 @@ fun FarmerHarvestRecordScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFE8F5E9).copy(alpha = 0.8f)
+                    color = AgriTheme.colors.mintBg.copy(alpha = 0.85f)
                 ) {
                     Row(
                         modifier = Modifier
@@ -136,8 +136,8 @@ fun FarmerHarvestRecordScreen(
                     ) {
                         Surface(
                             shape = CircleShape,
-                            color = Color.White,
-                            border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                            color = AgriTheme.colors.surface,
+                            border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                             shadowElevation = 1.dp,
                             modifier = Modifier.clickable { onBackClick() }
                         ) {
@@ -148,7 +148,7 @@ fun FarmerHarvestRecordScreen(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = "Kembali",
-                                    tint = Color(0xFF111827),
+                                    tint = AgriTheme.colors.textPrimary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -551,7 +551,7 @@ fun HarvestDatePickerModal(
             modifier = Modifier
                 .fillMaxWidth(0.88f)
                 .clip(RoundedCornerShape(28.dp)),
-            color = Color.White,
+            color = AgriTheme.colors.surface,
             shadowElevation = 16.dp
         ) {
             Column(
@@ -617,7 +617,7 @@ fun HarvestDatePickerModal(
                                         text = "$dayNum",
                                         fontSize = 13.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) Color.White else Color(0xFF374151)
+                                        color = if (isSelected) Color.White else AgriTheme.colors.textPrimary
                                     )
                                 }
                             }
@@ -639,18 +639,21 @@ fun HarvestDatePickerModal(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF3F4F6))
+                        colors = ButtonDefaults.buttonColors(containerColor = AgriTheme.colors.grayBgAlt)
                     ) {
-                        Text("Batal", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF6B7280))
+                        Text("Batal", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textSecondary)
                     }
 
                     Button(
                         onClick = { onDateSelected("10/$selectedDay/2023") },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AgriTheme.colors.primary,
+                            contentColor = AgriTheme.colors.onPrimary
+                        )
                     ) {
-                        Text("Pilih", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text("Pilih", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.onPrimary)
                     }
                 }
             }

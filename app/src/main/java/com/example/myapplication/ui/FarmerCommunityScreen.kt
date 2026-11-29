@@ -194,7 +194,7 @@ fun FarmerCommunityScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color(0xFFE8F5E9).copy(alpha = 0.8f)
+                    color = AgriTheme.colors.mintBg.copy(alpha = 0.85f)
                 ) {
                     Column(
                         modifier = Modifier
@@ -214,13 +214,13 @@ fun FarmerCommunityScreen(
                             ) {
                                 Surface(
                                     shape = CircleShape,
-                                    color = Color.White,
-                                    border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                    color = AgriTheme.colors.surface,
+                                    border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                                     shadowElevation = 1.dp,
                                     modifier = Modifier.clickable { onBackClick() }
                                 ) {
                                     Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF111827), modifier = Modifier.size(20.dp))
+                                        Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AgriTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
                                     }
                                 }
 
@@ -229,12 +229,12 @@ fun FarmerCommunityScreen(
 
                             Surface(
                                 shape = CircleShape,
-                                color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                color = AgriTheme.colors.surface,
+                                border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                                 shadowElevation = 1.dp
                             ) {
                                 Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                    Icon(imageVector = Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = Color(0xFF111827), modifier = Modifier.size(20.dp))
+                                    Icon(imageVector = Icons.Default.NotificationsNone, contentDescription = "Notifications", tint = AgriTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -248,23 +248,30 @@ fun FarmerCommunityScreen(
                             OutlinedTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
-                                placeholder = { Text("Cari diskusi...", fontSize = 14.sp, color = Color(0xFF9CA3AF)) },
-                                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = Color(0xFF9CA3AF)) },
+                                placeholder = { Text("Cari diskusi...", fontSize = 14.sp, color = AgriTheme.colors.textMuted) },
+                                leadingIcon = { Icon(imageVector = Icons.Default.Search, contentDescription = null, tint = AgriTheme.colors.textMuted) },
                                 singleLine = true,
                                 shape = RoundedCornerShape(16.dp),
-                                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Color(0xFF2E7D32), unfocusedBorderColor = Color(0xFFE5E7EB), unfocusedContainerColor = Color.White),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = AgriTheme.colors.primary,
+                                    unfocusedBorderColor = AgriTheme.colors.grayBorder,
+                                    focusedContainerColor = AgriTheme.colors.surface,
+                                    unfocusedContainerColor = AgriTheme.colors.surface,
+                                    focusedTextColor = AgriTheme.colors.textPrimary,
+                                    unfocusedTextColor = AgriTheme.colors.textPrimary
+                                ),
                                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                 modifier = Modifier.weight(1f)
                             )
 
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
-                                color = Color(0xFF2E7D32),
+                                color = AgriTheme.colors.primary,
                                 shadowElevation = 3.dp,
                                 modifier = Modifier.clickable { showNewDiscussionModal = true }
                             ) {
                                 Box(modifier = Modifier.padding(12.dp)) {
-                                    Icon(imageVector = Icons.Default.Add, contentDescription = "New Discussion", tint = Color.White, modifier = Modifier.size(20.dp))
+                                    Icon(imageVector = Icons.Default.Add, contentDescription = "New Discussion", tint = AgriTheme.colors.onPrimary, modifier = Modifier.size(20.dp))
                                 }
                             }
                         }
@@ -275,8 +282,8 @@ fun FarmerCommunityScreen(
                                 .fillMaxWidth()
                                 .clickable { showFindGroupModal = true },
                             shape = RoundedCornerShape(16.dp),
-                            color = Color.White.copy(alpha = 0.9f),
-                            border = BorderStroke(1.dp, Color(0xFF2E7D32).copy(alpha = 0.3f)),
+                            color = AgriTheme.colors.surface.copy(alpha = 0.92f),
+                            border = BorderStroke(1.dp, AgriTheme.colors.primary.copy(alpha = 0.35f)),
                             shadowElevation = 1.dp
                         ) {
                             Row(
@@ -286,9 +293,9 @@ fun FarmerCommunityScreen(
                                 horizontalArrangement = Arrangement.Center,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(imageVector = Icons.Default.Groups, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(18.dp))
+                                Icon(imageVector = Icons.Default.Groups, contentDescription = null, tint = AgriTheme.colors.primary, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Cari Kelompok Baru", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
+                                Text("Cari Kelompok Baru", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary)
                             }
                         }
                     }
@@ -394,19 +401,22 @@ fun FarmerCommunityScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
                     Text("Cari Kelompok Tani Baru", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
-                    Text("Kelompok Tani recommended di wilayah Anda:", fontSize = 12.sp, color = Color(0xFF6B7280))
-                    Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFF3F4F6), modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+                    Text("Kelompok Tani recommended di wilayah Anda:", fontSize = 12.sp, color = AgriTheme.colors.textSecondary)
+                    Surface(shape = RoundedCornerShape(12.dp), color = AgriTheme.colors.background, modifier = Modifier.fillMaxWidth().padding(8.dp)) {
                         Column(modifier = Modifier.padding(10.dp)) {
-                            Text("Kelompok Tani Subur Makmur", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            Text("Kramat Jati • 150 Anggota", fontSize = 11.sp, color = Color(0xFF6B7280))
+                            Text("Kelompok Tani Subur Makmur", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
+                            Text("Kramat Jati • 150 Anggota", fontSize = 11.sp, color = AgriTheme.colors.textSecondary)
                         }
                     }
                     Button(
                         onClick = { showFindGroupModal = false },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AgriTheme.colors.primary,
+                            contentColor = AgriTheme.colors.onPrimary
+                        )
                     ) {
-                        Text("Minta Bergabung", color = Color.White)
+                        Text("Minta Bergabung", color = AgriTheme.colors.onPrimary)
                     }
                 }
             }

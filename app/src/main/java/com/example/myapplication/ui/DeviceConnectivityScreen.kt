@@ -159,7 +159,7 @@ fun DeviceConnectivityScreen(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
-                        color = Color(0xFF5E8760)
+                        color = AgriTheme.colors.textSecondary
                     )
 
                     // Device Card 1: Smart Grow Light v2
@@ -170,8 +170,8 @@ fun DeviceConnectivityScreen(
                         signalText = "Excellent",
                         zoneText = "Zone A",
                         icon = Icons.Outlined.Lightbulb,
-                        iconBg = Color(0xFFE8F5E9),
-                        iconTint = Color(0xFF2F7F33),
+                        iconBg = AgriTheme.colors.mintBg,
+                        iconTint = AgriTheme.colors.primary,
                         onOptionsClick = { selectedDeviceForOptions = "Smart Grow Light v2" }
                     )
 
@@ -183,8 +183,8 @@ fun DeviceConnectivityScreen(
                         signalText = "Good",
                         zoneText = "Zone B",
                         icon = Icons.Outlined.WaterDrop,
-                        iconBg = Color(0xFFEFF6FF),
-                        iconTint = Color(0xFF2563EB),
+                        iconBg = AgriTheme.colors.blueInfoBg,
+                        iconTint = AgriTheme.colors.blueAccent,
                         onOptionsClick = { selectedDeviceForOptions = "PH Sensor Kit" }
                     )
                 }
@@ -198,7 +198,7 @@ fun DeviceConnectivityScreen(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.8.sp,
-                        color = Color(0xFF5E8760)
+                        color = AgriTheme.colors.textSecondary
                     )
 
                     // Dashed Card Button for Adding New Device
@@ -212,7 +212,7 @@ fun DeviceConnectivityScreen(
                         ),
                         border = androidx.compose.foundation.BorderStroke(
                             width = 2.dp,
-                            color = Color(0xFF2F7F33).copy(alpha = 0.4f)
+                            color = AgriTheme.colors.primary.copy(alpha = 0.4f)
                         )
                     ) {
                         Column(
@@ -227,13 +227,13 @@ fun DeviceConnectivityScreen(
                                 modifier = Modifier
                                     .size(56.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFF2F7F33)),
+                                    .background(AgriTheme.colors.primary),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Add,
                                     contentDescription = "Add",
-                                    tint = Color.White,
+                                    tint = AgriTheme.colors.onPrimary,
                                     modifier = Modifier.size(28.dp)
                                 )
                             }
@@ -244,7 +244,7 @@ fun DeviceConnectivityScreen(
                                 text = "Scan QR / Tambah Manual",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF2F7F33)
+                                color = AgriTheme.colors.primary
                             )
                         }
                     }
@@ -328,7 +328,7 @@ fun DeviceConnectivityScreen(
                             .fillMaxWidth()
                             .height(110.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFE8F5E9))
+                            .background(AgriTheme.colors.mintBg)
                             .clickable {
                                 isScanning = true
                                 scope.launch {
@@ -344,7 +344,7 @@ fun DeviceConnectivityScreen(
                             Icon(
                                 imageVector = Icons.Default.QrCodeScanner,
                                 contentDescription = "Scan",
-                                tint = Color(0xFF2F7F33),
+                                tint = AgriTheme.colors.primary,
                                 modifier = Modifier.size(36.dp)
                             )
                             Spacer(modifier = Modifier.height(6.dp))
@@ -352,7 +352,7 @@ fun DeviceConnectivityScreen(
                                 text = if (isScanning) "Menghubungkan..." else "Buka Kamera Scan QR",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF2F7F33)
+                                color = AgriTheme.colors.primary
                             )
                         }
                     }
@@ -365,8 +365,10 @@ fun DeviceConnectivityScreen(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF2F7F33),
-                            unfocusedBorderColor = AgriTheme.colors.inputBorder
+                            focusedBorderColor = AgriTheme.colors.primary,
+                            unfocusedBorderColor = AgriTheme.colors.inputBorder,
+                            focusedTextColor = AgriTheme.colors.textPrimary,
+                            unfocusedTextColor = AgriTheme.colors.textPrimary
                         ),
                         singleLine = true
                     )
@@ -382,9 +384,12 @@ fun DeviceConnectivityScreen(
                             }
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2F7F33))
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AgriTheme.colors.primary,
+                        contentColor = AgriTheme.colors.onPrimary
+                    )
                 ) {
-                    Text("Hubungkan", color = Color.White)
+                    Text("Hubungkan", color = AgriTheme.colors.onPrimary)
                 }
             },
             dismissButton = {

@@ -343,7 +343,7 @@ private fun ActivePlantMonitorSection(
                                     text = "Romaine Lettuce",
                                     fontSize = 19.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF111827)
+                                    color = AgriTheme.colors.textPrimary
                                 )
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
@@ -353,13 +353,13 @@ private fun ActivePlantMonitorSection(
                                         modifier = Modifier
                                             .size(8.dp)
                                             .clip(CircleShape)
-                                            .background(Color(0xFF4ADE80))
+                                            .background(AgriTheme.colors.accent)
                                     )
                                     Text(
                                         text = "KONDISI PRIMA",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF5E8760),
+                                        color = AgriTheme.colors.textSecondary,
                                         letterSpacing = 0.5.sp
                                     )
                                 }
@@ -374,13 +374,13 @@ private fun ActivePlantMonitorSection(
                                 text = "60%",
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Black,
-                                color = Color(0xFF2E7D32)
+                                color = AgriTheme.colors.primary
                             )
                             Text(
                                 text = "PROGRESS",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF9CA3AF)
+                                color = AgriTheme.colors.textMuted
                             )
                         }
                     }
@@ -402,14 +402,14 @@ private fun ActivePlantMonitorSection(
                                 Icon(
                                     imageVector = Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    tint = Color(0xFF2E7D32),
+                                    tint = AgriTheme.colors.primary,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
                                     text = "SEEDING",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color(0xFF2E7D32),
+                                    color = AgriTheme.colors.primary,
                                     letterSpacing = 0.8.sp
                                 )
                             }
@@ -421,14 +421,14 @@ private fun ActivePlantMonitorSection(
                                 Icon(
                                     imageVector = Icons.Default.CheckCircle,
                                     contentDescription = null,
-                                    tint = Color(0xFF2E7D32),
+                                    tint = AgriTheme.colors.primary,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
                                     text = "VEGETATIVE",
                                     fontSize = 10.sp,
                                     fontWeight = FontWeight.Black,
-                                    color = Color(0xFF2E7D32),
+                                    color = AgriTheme.colors.primary,
                                     letterSpacing = 0.8.sp
                                 )
                             }
@@ -437,7 +437,7 @@ private fun ActivePlantMonitorSection(
                                 text = "HARVEST",
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Black,
-                                color = Color(0xFF9CA3AF),
+                                color = AgriTheme.colors.textMuted,
                                 letterSpacing = 0.8.sp
                             )
                         }
@@ -448,8 +448,8 @@ private fun ActivePlantMonitorSection(
                                 .fillMaxWidth()
                                 .height(14.dp)
                                 .clip(RoundedCornerShape(50))
-                                .background(Color(0xFFF3F4F6))
-                                .border(1.dp, Color(0xFFE5E7EB).copy(alpha = 0.5f), RoundedCornerShape(50))
+                                .background(AgriTheme.colors.grayBgAlt)
+                                .border(1.dp, AgriTheme.colors.grayBorder.copy(alpha = 0.6f), RoundedCornerShape(50))
                         ) {
                             Box(
                                 modifier = Modifier
@@ -476,13 +476,13 @@ private fun ActivePlantMonitorSection(
                                 text = "Hari ke-18",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF6B7280)
+                                color = AgriTheme.colors.textSecondary
                             )
                             Text(
                                 text = "Target: 30 Hari",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF9CA3AF)
+                                color = AgriTheme.colors.textMuted
                             )
                         }
                     }
@@ -536,8 +536,8 @@ private fun MetricTile(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(16.dp),
-        color = Color(0xFF2E7D32).copy(alpha = 0.05f),
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFF2E7D32).copy(alpha = 0.1f))
+        color = AgriTheme.colors.mintBg.copy(alpha = 0.55f),
+        border = androidx.compose.foundation.BorderStroke(1.dp, AgriTheme.colors.border)
     ) {
         Column(
             modifier = Modifier.padding(vertical = 12.dp, horizontal = 8.dp),
@@ -554,13 +554,13 @@ private fun MetricTile(
                 text = value,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF111827)
+                color = AgriTheme.colors.textPrimary
             )
             Text(
                 text = label,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF9CA3AF),
+                color = AgriTheme.colors.textMuted,
                 letterSpacing = (-0.2).sp
             )
         }
@@ -617,13 +617,13 @@ private fun BusinessPlanningSection(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFFEF3C7)),
+                            .background(AgriTheme.colors.yellowWarnBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ShowChart,
                             contentDescription = null,
-                            tint = Color(0xFFD97706),
+                            tint = AgriTheme.colors.orangeAccent,
                             modifier = Modifier.size(22.dp)
                         )
                     }
@@ -655,14 +655,14 @@ private fun BusinessPlanningSection(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF2E7D32),
+                            tint = AgriTheme.colors.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Analisis ROI (Return on Investment)",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF4B5563)
+                            color = AgriTheme.colors.textSecondary
                         )
                     }
 
@@ -673,14 +673,14 @@ private fun BusinessPlanningSection(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = Color(0xFF2E7D32),
+                            tint = AgriTheme.colors.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Prediksi Harga Pasar Real-time",
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color(0xFF4B5563)
+                            color = AgriTheme.colors.textSecondary
                         )
                     }
                 }
@@ -742,13 +742,13 @@ private fun BusinessPlanningSection(
                         modifier = Modifier
                             .size(48.dp)
                             .clip(RoundedCornerShape(16.dp))
-                            .background(Color(0xFFDBEAFE)),
+                            .background(AgriTheme.colors.blueInfoBg),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Calculate,
                             contentDescription = null,
-                            tint = Color(0xFF2563EB),
+                            tint = AgriTheme.colors.blueAccent,
                             modifier = Modifier.size(22.dp)
                         )
                     }

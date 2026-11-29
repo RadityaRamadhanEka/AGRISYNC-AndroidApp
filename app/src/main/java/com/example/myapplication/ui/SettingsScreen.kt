@@ -159,14 +159,14 @@ fun SettingsScreen(
                                 .fillMaxSize()
                                 .padding(2.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFE5E7EB)),
+                                .background(AgriTheme.colors.mintBg),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = "Profile",
                                 modifier = Modifier.size(28.dp),
-                                tint = Color(0xFF2F7F33)
+                                tint = AgriTheme.colors.primary
                             )
                         }
                     }
@@ -288,10 +288,10 @@ fun SettingsScreen(
                             checked = isDarkMode,
                             onCheckedChange = { onToggleDarkMode(it) },
                             colors = SwitchDefaults.colors(
-                                checkedThumbColor = Color.White,
-                                checkedTrackColor = Color(0xFF4ADE80),
-                                uncheckedThumbColor = Color.White,
-                                uncheckedTrackColor = Color(0xFFE5E7EB)
+                                checkedThumbColor = AgriTheme.colors.onPrimary,
+                                checkedTrackColor = AgriTheme.colors.primary,
+                                uncheckedThumbColor = AgriTheme.colors.surface,
+                                uncheckedTrackColor = AgriTheme.colors.grayBorder
                             )
                         )
                     }

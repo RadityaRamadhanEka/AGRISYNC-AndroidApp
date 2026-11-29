@@ -73,3 +73,11 @@ val AgriYellowWarnBgDark = Color(0xFF383015)
 
 val AgriBlueInfoBg = Color(0xFFEFF6FF)
 val AgriBlueInfoBgDark = Color(0xFF172B42)
+
+// Semantic High-Contrast Text / On-Primary Tokens
+val AgriOnPrimaryLight = Color.White
+val AgriOnPrimaryDark = Color(0xFF0A1F0D)
+val AgriAmberTextLight = Color(0xFFB45309)
+val AgriAmberTextDark = Color(0xFFFBBF24)
+val AgriRedTextLight = Color(0xFFDC2626)
+val AgriRedTextDark = Color(0xFFF87171)

@@ -97,8 +97,10 @@ import com.example.myapplication.ui.theme.MyApplicationTheme
 // IoT CONTROL CENTER PALETTE
 // ---------------------------------------------------------------------------
 private val IotAmber = Color(0xFFF59E0B)
-private val IotAmberDark = Color(0xFFB45309)
-private val IotAmberBrown = Color(0xFF7C5615)
+private val IotAmberDark: Color
+    @Composable get() = AgriTheme.colors.amberText
+private val IotAmberBrown: Color
+    @Composable get() = AgriTheme.colors.amberText
 private val IotAmberBg: Color
     @Composable get() = AgriTheme.colors.yellowWarnBg
 private val IotAmberBorder = Color(0x33F59E0B)

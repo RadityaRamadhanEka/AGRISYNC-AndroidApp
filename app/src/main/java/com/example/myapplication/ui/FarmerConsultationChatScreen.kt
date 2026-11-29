@@ -95,7 +95,7 @@ fun FarmerConsultationChatScreen(
             // Header: Advisor Profile Bar
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White.copy(alpha = 0.95f),
+                color = AgriTheme.colors.surface.copy(alpha = 0.96f),
                 shadowElevation = 2.dp
             ) {
                 Row(
@@ -110,7 +110,7 @@ fun FarmerConsultationChatScreen(
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         IconButton(onClick = onBackClick) {
-                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF111827))
+                            Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AgriTheme.colors.textPrimary)
                         }
 
                         Box(modifier = Modifier.size(42.dp)) {
@@ -118,29 +118,29 @@ fun FarmerConsultationChatScreen(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFF2E7D32)),
+                                    .background(AgriTheme.colors.primary),
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                                Icon(imageVector = Icons.Default.Person, contentDescription = null, tint = AgriTheme.colors.onPrimary, modifier = Modifier.size(24.dp))
                             }
                             Box(
                                 modifier = Modifier
                                     .size(12.dp)
                                     .clip(CircleShape)
                                     .background(Color(0xFF4ADE80))
-                                    .border(2.dp, Color.White, CircleShape)
+                                    .border(2.dp, AgriTheme.colors.surface, CircleShape)
                                     .align(Alignment.BottomEnd)
                             )
                         }
 
                         Column {
                             Text("Bpk. Slamet H.", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
-                            Text("ONLINE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color(0xFF4ADE80), letterSpacing = 0.5.sp)
+                            Text("ONLINE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary, letterSpacing = 0.5.sp)
                         }
                     }
 
                     IconButton(onClick = onMoreClick) {
-                        Icon(imageVector = Icons.Default.MoreVert, contentDescription = "More", tint = Color(0xFF6B7280))
+                        Icon(imageVector = Icons.Default.MoreVert, contentDescription = "More", tint = AgriTheme.colors.grayIcon)
                     }
                 }
             }
@@ -149,7 +149,7 @@ fun FarmerConsultationChatScreen(
             // Chat Input Bar
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = Color.White,
+                color = AgriTheme.colors.surface,
                 shadowElevation = 8.dp
             ) {
                 Row(
@@ -161,26 +161,28 @@ fun FarmerConsultationChatScreen(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFFF3F4F6),
+                        color = AgriTheme.colors.grayBgAlt,
                         modifier = Modifier.clickable { }
                     ) {
                         Box(modifier = Modifier.padding(10.dp)) {
-                            Icon(imageVector = Icons.Default.Add, contentDescription = "Attach", tint = Color(0xFF4B5563), modifier = Modifier.size(20.dp))
+                            Icon(imageVector = Icons.Default.Add, contentDescription = "Attach", tint = AgriTheme.colors.grayIcon, modifier = Modifier.size(20.dp))
                         }
                     }
 
                     OutlinedTextField(
                         value = inputText,
                         onValueChange = { inputText = it },
-                        placeholder = { Text("Tulis pesan...", fontSize = 14.sp, color = Color(0xFF9CA3AF)) },
+                        placeholder = { Text("Tulis pesan...", fontSize = 14.sp, color = AgriTheme.colors.textMuted) },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
                         shape = RoundedCornerShape(24.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = Color(0xFF2E7D32),
-                            unfocusedBorderColor = Color(0xFFE5E7EB),
+                            focusedBorderColor = AgriTheme.colors.primary,
+                            unfocusedBorderColor = AgriTheme.colors.grayBorder,
                             unfocusedContainerColor = AgriTheme.colors.background,
-                            focusedContainerColor = AgriTheme.colors.surface
+                            focusedContainerColor = AgriTheme.colors.surface,
+                            focusedTextColor = AgriTheme.colors.textPrimary,
+                            unfocusedTextColor = AgriTheme.colors.textPrimary
                         ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(
@@ -227,13 +229,13 @@ fun FarmerConsultationChatScreen(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = Color(0xFFF3F4F6)
+                        color = AgriTheme.colors.grayBgAlt
                     ) {
                         Text(
                             text = "HARI INI",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF9CA3AF),
+                            color = AgriTheme.colors.textMuted,
                             letterSpacing = 1.sp,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
                         )
@@ -272,10 +274,10 @@ fun ChatBubbleRow(msg: ChatMessage) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(imageVector = Icons.Default.Lightbulb, contentDescription = null, tint = Color(0xFF2E7D32), modifier = Modifier.size(16.dp))
-                        Text("REKOMENDASI", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32), letterSpacing = 0.5.sp)
+                        Icon(imageVector = Icons.Default.Lightbulb, contentDescription = null, tint = AgriTheme.colors.primary, modifier = Modifier.size(16.dp))
+                        Text("REKOMENDASI", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary, letterSpacing = 0.5.sp)
                     }
-                    Text(msg.text, fontSize = 13.sp, color = Color(0xFF374151), fontWeight = FontWeight.Medium)
+                    Text(msg.text, fontSize = 13.sp, color = AgriTheme.colors.textPrimary, fontWeight = FontWeight.Medium)
                 }
             }
         } else if (msg.isOutgoing) {
@@ -343,15 +345,15 @@ fun ChatBubbleRow(msg: ChatMessage) {
             ) {
                 Surface(
                     shape = RoundedCornerShape(topStart = 4.dp, topEnd = 24.dp, bottomStart = 24.dp, bottomEnd = 24.dp),
-                    color = Color.White,
-                    border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                    color = AgriTheme.colors.surface,
+                    border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                     shadowElevation = 1.dp,
                     modifier = Modifier.fillMaxWidth(0.85f)
                 ) {
                     Text(
                         text = msg.text,
                         fontSize = 13.sp,
-                        color = Color(0xFF374151),
+                        color = AgriTheme.colors.textPrimary,
                         modifier = Modifier.padding(14.dp)
                     )
                 }

@@ -131,8 +131,8 @@ fun NotificationPreferencesScreen(
                     title = "Lansiran Sistem",
                     subtitle = "Peringatan pH & suhu kritis",
                     icon = Icons.Outlined.Warning,
-                    iconBg = Color(0xFFFEF2F2),
-                    iconTint = Color(0xFFEF4444),
+                    iconBg = AgriTheme.colors.redAlertBg,
+                    iconTint = AgriTheme.colors.redAccent,
                     isChecked = systemAlerts,
                     onCheckedChange = { systemAlerts = it }
                 )
@@ -144,8 +144,8 @@ fun NotificationPreferencesScreen(
                     title = "Pengingat Tanaman",
                     subtitle = "Jadwal penyiraman & panen",
                     icon = Icons.Outlined.Eco,
-                    iconBg = Color(0xFFE8F5E9),
-                    iconTint = Color(0xFF2F7F33),
+                    iconBg = AgriTheme.colors.mintBg,
+                    iconTint = AgriTheme.colors.primary,
                     isChecked = cropReminders,
                     onCheckedChange = { cropReminders = it }
                 )
@@ -157,8 +157,8 @@ fun NotificationPreferencesScreen(
                     title = "Laporan Mingguan",
                     subtitle = "Ringkasan energi & keberlanjutan",
                     icon = Icons.Outlined.BarChart,
-                    iconBg = Color(0xFFFFFBEB),
-                    iconTint = Color(0xFFD97706),
+                    iconBg = AgriTheme.colors.yellowWarnBg,
+                    iconTint = AgriTheme.colors.amberText,
                     isChecked = weeklyReports,
                     onCheckedChange = { weeklyReports = it }
                 )
@@ -170,8 +170,8 @@ fun NotificationPreferencesScreen(
                     title = "Pembaruan Aplikasi",
                     subtitle = "Fitur baru & perbaikan bug",
                     icon = Icons.Outlined.SystemUpdate,
-                    iconBg = Color(0xFFEFF6FF),
-                    iconTint = Color(0xFF2563EB),
+                    iconBg = AgriTheme.colors.blueInfoBg,
+                    iconTint = AgriTheme.colors.blueAccent,
                     isChecked = appUpdates,
                     onCheckedChange = { appUpdates = it }
                 )
@@ -253,7 +253,7 @@ private fun NotificationPreferenceCard(
                         text = subtitle,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF5E8760)
+                        color = AgriTheme.colors.textSecondary
                     )
                 }
             }
@@ -262,10 +262,10 @@ private fun NotificationPreferenceCard(
                 checked = isChecked,
                 onCheckedChange = onCheckedChange,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color.White,
-                    checkedTrackColor = Color(0xFF4ADE80),
-                    uncheckedThumbColor = Color.White,
-                    uncheckedTrackColor = Color(0xFFE5E7EB)
+                    checkedThumbColor = AgriTheme.colors.onPrimary,
+                    checkedTrackColor = AgriTheme.colors.primary,
+                    uncheckedThumbColor = AgriTheme.colors.surface,
+                    uncheckedTrackColor = AgriTheme.colors.grayBorder
                 )
             )
         }

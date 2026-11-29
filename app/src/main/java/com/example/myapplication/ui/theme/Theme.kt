@@ -8,7 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 data class AgriCustomColors(
@@ -37,7 +37,10 @@ data class AgriCustomColors(
     val orangeAccent: Color,
     val grayIcon: Color,
     val grayBgAlt: Color,
-    val grayBorder: Color
+    val grayBorder: Color,
+    val onPrimary: Color,
+    val amberText: Color,
+    val redAccent: Color
 )
 
 private val LightCustomColors = AgriCustomColors(
@@ -65,7 +68,10 @@ private val LightCustomColors = AgriCustomColors(
     orangeAccent = AgriOrangeAccent,
     grayIcon = AgriGrayIcon,
     grayBgAlt = AgriGrayBgAlt,
-    grayBorder = AgriGrayBorder
+    grayBorder = AgriGrayBorder,
+    onPrimary = AgriOnPrimaryLight,
+    amberText = AgriAmberTextLight,
+    redAccent = AgriRedTextLight
 )
 
 private val DarkCustomColors = AgriCustomColors(
@@ -93,10 +99,13 @@ private val DarkCustomColors = AgriCustomColors(
     orangeAccent = AgriOrangeAccentDark,
     grayIcon = AgriGrayIconDark,
     grayBgAlt = AgriGrayBgAltDark,
-    grayBorder = AgriGrayBorderDark
+    grayBorder = AgriGrayBorderDark,
+    onPrimary = AgriOnPrimaryDark,
+    amberText = AgriAmberTextDark,
+    redAccent = AgriRedTextDark
 )
 
-private val LocalAgriColors = staticCompositionLocalOf { LightCustomColors }
+private val LocalAgriColors = compositionLocalOf { LightCustomColors }
 
 object AgriTheme {
     val colors: AgriCustomColors
@@ -162,6 +171,9 @@ fun MyApplicationTheme(
     val animatedGrayIcon = animateColorAsState(targetColors.grayIcon, tween(animDuration), label = "grayIcon")
     val animatedGrayBgAlt = animateColorAsState(targetColors.grayBgAlt, tween(animDuration), label = "grayBgAlt")
     val animatedGrayBorder = animateColorAsState(targetColors.grayBorder, tween(animDuration), label = "grayBorder")
+    val animatedOnPrimary = animateColorAsState(targetColors.onPrimary, tween(animDuration), label = "onPrimary")
+    val animatedAmberText = animateColorAsState(targetColors.amberText, tween(animDuration), label = "amberText")
+    val animatedRedAccent = animateColorAsState(targetColors.redAccent, tween(animDuration), label = "redAccent")
 
     val animatedCustomColors = AgriCustomColors(
         background = animatedBackground.value,
@@ -188,7 +200,10 @@ fun MyApplicationTheme(
         orangeAccent = animatedOrangeAccent.value,
         grayIcon = animatedGrayIcon.value,
         grayBgAlt = animatedGrayBgAlt.value,
-        grayBorder = animatedGrayBorder.value
+        grayBorder = animatedGrayBorder.value,
+        onPrimary = animatedOnPrimary.value,
+        amberText = animatedAmberText.value,
+        redAccent = animatedRedAccent.value
     )
 
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme

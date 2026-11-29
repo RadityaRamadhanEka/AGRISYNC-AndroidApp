@@ -472,7 +472,7 @@ fun SensorPillTag(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(50),
-        color = Color.White.copy(alpha = 0.92f),
+        color = AgriTheme.colors.surface.copy(alpha = 0.92f),
         shadowElevation = 4.dp
     ) {
         Row(
@@ -573,7 +573,7 @@ fun EcosystemControlSection() {
                     subtext = "Next cycle: 18:00",
                     initialState = false,
                     icon = Icons.Default.WaterDrop,
-                    iconBgActive = Color(0xFFE0F2FE),
+                    iconBgActive = AgriTheme.colors.blueInfoBg,
                     progressType = 0
                 )
 
@@ -584,7 +584,7 @@ fun EcosystemControlSection() {
                     subtext = "Trigger at >26°C",
                     initialState = false,
                     icon = Icons.Default.Air,
-                    iconBgActive = Color(0xFFF1F5F9),
+                    iconBgActive = AgriTheme.colors.grayBgAlt,
                     progressType = 0
                 )
             }
@@ -639,7 +639,7 @@ fun ControlCardItem(
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = AgriToggleActiveThumb,
                         checkedTrackColor = AgriToggleActiveTrack,
-                        uncheckedThumbColor = Color.White,
+                        uncheckedThumbColor = AgriTheme.colors.surface,
                         uncheckedTrackColor = AgriToggleInactiveTrack
                     )
                 )

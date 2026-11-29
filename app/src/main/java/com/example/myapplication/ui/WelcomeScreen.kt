@@ -189,7 +189,7 @@ fun WelcomeScreen(
                             text = "SMART FARMING 2.0",
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF166534),
+                            color = AgriTheme.colors.primary,
                             letterSpacing = 0.5.sp,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                         )
@@ -202,20 +202,20 @@ fun WelcomeScreen(
                         text = "Tingkatkan Hasil",
                         fontSize = 28.sp,
                         fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF0F172A)
+                        color = AgriTheme.colors.textPrimary
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "Panen dengan ",
                             fontSize = 28.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF0F172A)
+                            color = AgriTheme.colors.textPrimary
                         )
                         Text(
                             text = "Presisi",
                             fontSize = 28.sp,
                             fontWeight = FontWeight.ExtraBold,
-                            color = Color(0xFF16A34A)
+                            color = AgriTheme.colors.primary
                         )
                     }
 
@@ -226,7 +226,7 @@ fun WelcomeScreen(
                         text = "Solusi cerdas untuk manajemen pertanian indoor yang berkelanjutan dan menguntungkan.",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF475569),
+                        color = AgriTheme.colors.textSecondary,
                         lineHeight = 22.sp
                     )
 
@@ -280,13 +280,13 @@ fun WelcomeScreen(
                             text = "Sudah punya akun? ",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFF64748B)
+                            color = AgriTheme.colors.textSecondary
                         )
                         Text(
                             text = "Masuk",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF15803D)
+                            color = AgriTheme.colors.primary
                         )
                     }
                 }

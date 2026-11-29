@@ -611,7 +611,7 @@ fun SegmentedTabsSection(
                     val isSelected = selectedTab == tab
 
                     val tabBgColor by animateColorAsState(
-                        targetValue = if (isSelected) Color.White else Color.Transparent,
+                        targetValue = if (isSelected) AgriTheme.colors.surface else Color.Transparent,
                         animationSpec = tween(durationMillis = 200),
                         label = "tabBgColor"
                     )
@@ -741,15 +741,28 @@ fun TimelineActivityItem(
                 )
             }
 
+            val resolvedBadgeBg = when (log.severity) {
+                ActivitySeverity.CRITICAL -> AgriTheme.colors.redAlertBg
+                ActivitySeverity.WARNING -> AgriTheme.colors.yellowWarnBg
+                ActivitySeverity.SUCCESS -> AgriTheme.colors.mintBg
+                ActivitySeverity.INFO -> AgriTheme.colors.blueInfoBg
+            }
+            val resolvedRingColor = when (log.severity) {
+                ActivitySeverity.CRITICAL -> AgriTheme.colors.redAccent.copy(alpha = 0.25f)
+                ActivitySeverity.WARNING -> AgriTheme.colors.orangeAccent.copy(alpha = 0.25f)
+                ActivitySeverity.SUCCESS -> AgriTheme.colors.primary.copy(alpha = 0.25f)
+                ActivitySeverity.INFO -> AgriTheme.colors.blueAccent.copy(alpha = 0.25f)
+            }
+
             // Outer Badge Circle
             Box(
                 modifier = Modifier
                     .size(48.dp)
                     .shadow(elevation = 1.dp, shape = CircleShape)
                     .clip(CircleShape)
-                    .background(log.badgeBgColor)
+                    .background(resolvedBadgeBg)
                     .border(2.dp, AgriBgColor, CircleShape)
-                    .border(1.dp, log.badgeRingColor, CircleShape),
+                    .border(1.dp, resolvedRingColor, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -891,15 +904,18 @@ fun TimelineActivityItem(
                         Button(
                             onClick = onActionClick,
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = AgriGreenDark),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AgriTheme.colors.primary,
+                                contentColor = AgriTheme.colors.onPrimary
+                            ),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                         ) {
-                            Text("Buka Telemetri", fontSize = 12.sp, color = Color.White)
+                            Text("Buka Telemetri", fontSize = 12.sp, color = AgriTheme.colors.onPrimary)
                             Spacer(modifier = Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.Default.ChevronRight,
                                 contentDescription = "Buka",
-                                tint = Color.White,
+                                tint = AgriTheme.colors.onPrimary,
                                 modifier = Modifier.size(14.dp)
                             )
                         }

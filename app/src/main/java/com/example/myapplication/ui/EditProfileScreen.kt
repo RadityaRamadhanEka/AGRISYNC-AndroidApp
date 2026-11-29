@@ -186,14 +186,14 @@ fun EditProfileScreen(
                                 .fillMaxSize()
                                 .padding(4.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFE5E7EB)),
+                                .background(AgriTheme.colors.mintBg),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Person,
                                 contentDescription = "Avatar",
                                 modifier = Modifier.size(72.dp),
-                                tint = Color(0xFF2F7F33)
+                                tint = AgriTheme.colors.primary
                             )
                         }
                     }
@@ -204,15 +204,15 @@ fun EditProfileScreen(
                             .size(38.dp)
                             .align(Alignment.BottomEnd)
                             .clip(CircleShape)
-                            .background(Color(0xFF2F7F33))
-                            .border(3.dp, Color.White, CircleShape)
+                            .background(AgriTheme.colors.primary)
+                            .border(3.dp, AgriTheme.colors.background, CircleShape)
                             .clickable { showPhotoBottomSheet = true },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = "Edit Photo",
-                            tint = Color.White,
+                            tint = AgriTheme.colors.onPrimary,
                             modifier = Modifier.size(16.dp)
                         )
                     }
@@ -275,8 +275,8 @@ fun EditProfileScreen(
                         .height(56.dp),
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFF2E7D32),
-                        contentColor = Color.White
+                        containerColor = AgriTheme.colors.primary,
+                        contentColor = AgriTheme.colors.onPrimary
                     ),
                     elevation = ButtonDefaults.buttonElevation(
                         defaultElevation = 4.dp,
@@ -286,7 +286,7 @@ fun EditProfileScreen(
                     if (isSaving) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
-                            color = Color.White,
+                            color = AgriTheme.colors.onPrimary,
                             strokeWidth = 2.5.dp
                         )
                         Spacer(modifier = Modifier.width(12.dp))
@@ -382,7 +382,7 @@ private fun ProfileInputField(
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = AgriTheme.colors.surface,
                 unfocusedContainerColor = AgriTheme.colors.surface,
-                focusedBorderColor = Color(0xFF2F7F33),
+                focusedBorderColor = AgriTheme.colors.primary,
                 unfocusedBorderColor = AgriTheme.colors.inputBorder,
                 focusedTextColor = AgriTheme.colors.textPrimary,
                 unfocusedTextColor = AgriTheme.colors.textPrimary
@@ -428,7 +428,7 @@ private fun PhotoOptionItem(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color(0xFF2F7F33),
+                tint = AgriTheme.colors.primary,
                 modifier = Modifier.size(20.dp)
             )
         }

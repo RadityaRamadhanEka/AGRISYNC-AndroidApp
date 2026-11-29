@@ -98,7 +98,8 @@ private val EnergyGreen: Color
 private val EnergyGreenText: Color
     @Composable get() = AgriTheme.colors.greenEmphasis
 private val EnergyAmber = Color(0xFFF59E0B)
-private val EnergyAmberText = Color(0xFFB45309)
+private val EnergyAmberText: Color
+    @Composable get() = AgriTheme.colors.amberText
 private val EnergyOrange = Color(0xFFF97316)
 private val EnergyTextDark: Color
     @Composable get() = AgriTheme.colors.textPrimary
@@ -670,7 +671,7 @@ private fun EnergyDatePickerDialog(
                                 onDateSelected(resultText)
                             },
                         shape = RoundedCornerShape(14.dp),
-                        colors = CardDefaults.cardColors(containerColor = EnergyGreenText)
+                        colors = CardDefaults.cardColors(containerColor = AgriTheme.colors.primary)
                     ) {
                         Row(
                             modifier = Modifier
@@ -682,7 +683,7 @@ private fun EnergyDatePickerDialog(
                             Icon(
                                 imageVector = Icons.Default.Check,
                                 contentDescription = null,
-                                tint = Color.White,
+                                tint = AgriTheme.colors.onPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(Modifier.width(6.dp))
@@ -690,7 +691,7 @@ private fun EnergyDatePickerDialog(
                                 text = "Terapkan",
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = AgriTheme.colors.onPrimary
                             )
                         }
                     }

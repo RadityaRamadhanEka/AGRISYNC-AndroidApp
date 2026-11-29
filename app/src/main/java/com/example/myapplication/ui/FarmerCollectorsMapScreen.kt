@@ -226,7 +226,7 @@ fun FarmerCollectorsMapScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = Color.White.copy(alpha = 0.95f),
+                    color = AgriTheme.colors.surface.copy(alpha = 0.96f),
                     shadowElevation = 1.dp
                 ) {
                     Column(
@@ -242,13 +242,13 @@ fun FarmerCollectorsMapScreen(
                         ) {
                             Surface(
                                 shape = CircleShape,
-                                color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE5E7EB)),
+                                color = AgriTheme.colors.background,
+                                border = BorderStroke(1.dp, AgriTheme.colors.grayBorder),
                                 shadowElevation = 1.dp,
                                 modifier = Modifier.clickable { onBackClick() }
                             ) {
                                 Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-                                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color(0xFF111827), modifier = Modifier.size(20.dp))
+                                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = AgriTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
                                 }
                             }
 

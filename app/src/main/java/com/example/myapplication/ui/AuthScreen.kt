@@ -324,7 +324,7 @@ fun AuthScreen(
                     Surface(
                         onClick = onBackClick,
                         shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.8f),
+                        color = AgriTheme.colors.surface.copy(alpha = 0.9f),
                         shadowElevation = 2.dp,
                         modifier = Modifier.size(40.dp)
                     ) {
@@ -332,7 +332,7 @@ fun AuthScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = "Kembali",
-                                tint = Color(0xFF111811),
+                                tint = AgriTheme.colors.textPrimary,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -368,7 +368,7 @@ fun AuthScreen(
                     // Glassmorphic Logo Card Box
                     Surface(
                         shape = RoundedCornerShape(22.dp),
-                        color = Color.White.copy(alpha = 0.88f),
+                        color = AgriTheme.colors.surface.copy(alpha = 0.92f),
                         border = androidx.compose.foundation.BorderStroke(
                             2.dp,
                             Color(0xFF4ADE80).copy(alpha = 0.6f)
@@ -383,7 +383,7 @@ fun AuthScreen(
                             Icon(
                                 imageVector = Icons.Outlined.Eco,
                                 contentDescription = "Logo Agrisync",
-                                tint = Color(0xFF15803D),
+                                tint = AgriTheme.colors.primary,
                                 modifier = Modifier.size(38.dp)
                             )
                         }
@@ -428,7 +428,7 @@ fun AuthScreen(
                             },
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF111811),
+                            color = AgriTheme.colors.textPrimary,
                             textAlign = TextAlign.Center,
                             lineHeight = 36.sp
                         )
@@ -439,7 +439,7 @@ fun AuthScreen(
                             text = "Membangun masa depan, satu login setiap saat.",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Normal,
-                            color = Color(0xFF6B7280),
+                            color = AgriTheme.colors.textSecondary,
                             textAlign = TextAlign.Center,
                             lineHeight = 20.sp
                         )
@@ -460,7 +460,7 @@ fun AuthScreen(
                             },
                             fontSize = 28.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF111811),
+                            color = AgriTheme.colors.textPrimary,
                             textAlign = TextAlign.Center,
                             lineHeight = 36.sp
                         )
@@ -471,7 +471,7 @@ fun AuthScreen(
                             text = "Mulai perjalanan pertanian cerdas Anda sekarang.",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Normal,
-                            color = Color(0xFF6B7280),
+                            color = AgriTheme.colors.textSecondary,
                             textAlign = TextAlign.Center,
                             lineHeight = 20.sp
                         )
@@ -491,10 +491,10 @@ fun AuthScreen(
             ) {
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color.White.copy(alpha = 0.85f),
+                    color = AgriTheme.colors.surface.copy(alpha = 0.94f),
                     border = androidx.compose.foundation.BorderStroke(
                         1.5.dp,
-                        Color.White.copy(alpha = 0.7f)
+                        AgriTheme.colors.border
                     ),
                     shadowElevation = 12.dp,
                     modifier = Modifier
@@ -601,7 +601,7 @@ fun AuthScreen(
                                                 text = "KATA SANDI",
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF4B5563),
+                                                color = AgriTheme.colors.textSecondary,
                                                 letterSpacing = 0.6.sp
                                             )
 
@@ -610,7 +610,7 @@ fun AuthScreen(
                                                     text = "Lupa?",
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
-                                                    color = Color(0xFF2E7D32),
+                                                    color = AgriTheme.colors.primary,
                                                     modifier = Modifier.clickable {
                                                         showForgotPasswordDialog = true
                                                     }
@@ -682,19 +682,19 @@ fun AuthScreen(
                     HorizontalDivider(
                         modifier = Modifier.fillMaxWidth(),
                         thickness = 1.dp,
-                        color = Color(0xFFD1D5DB).copy(alpha = 0.5f)
+                        color = AgriTheme.colors.grayBorder.copy(alpha = 0.6f)
                     )
 
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = Color(0xFFF6F8F6),
+                        color = AgriTheme.colors.background,
                         modifier = Modifier.padding(horizontal = 12.dp)
                     ) {
                         Text(
                             text = "Atau lanjutkan dengan",
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFF6B7280),
+                            color = AgriTheme.colors.textSecondary,
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
                     }
@@ -765,13 +765,13 @@ fun AuthScreen(
                         text = if (currentMode == AuthMode.LOGIN) "Baru di Agrisync? " else "Sudah punya akun? ",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF4B5563)
+                        color = AgriTheme.colors.textSecondary
                     )
                     Text(
                         text = if (currentMode == AuthMode.LOGIN) "Daftar Sekarang" else "Masuk",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2E7D32),
+                        color = AgriTheme.colors.primary,
                         textDecoration = TextDecoration.Underline
                     )
                 }
@@ -816,15 +816,15 @@ fun AgriInputField(
     var isFocused by remember { mutableStateOf(false) }
 
     val activeBorderColor = when {
-        errorMessage != null -> Color(0xFFEF4444)
-        isFocused -> Color(0xFF2E7D32)
-        else -> Color(0xFFE5E7EB)
+        errorMessage != null -> AgriTheme.colors.redAccent
+        isFocused -> AgriTheme.colors.primary
+        else -> AgriTheme.colors.grayBorder
     }
 
     val activeIconTint = when {
-        errorMessage != null -> Color(0xFFEF4444)
-        isFocused -> Color(0xFF2E7D32)
-        else -> Color(0xFF9CA3AF)
+        errorMessage != null -> AgriTheme.colors.redAccent
+        isFocused -> AgriTheme.colors.primary
+        else -> AgriTheme.colors.textMuted
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -833,7 +833,7 @@ fun AgriInputField(
                 text = it,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF4B5563),
+                color = AgriTheme.colors.textSecondary,
                 letterSpacing = 0.6.sp,
                 modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
             )
@@ -846,7 +846,7 @@ fun AgriInputField(
                 Text(
                     text = placeholder,
                     fontSize = 15.sp,
-                    color = Color(0xFF9CA3AF)
+                    color = AgriTheme.colors.textMuted
                 )
             },
             leadingIcon = {
@@ -871,9 +871,9 @@ fun AgriInputField(
                 errorContainerColor = AgriTheme.colors.redAlertBg,
                 focusedBorderColor = activeBorderColor,
                 unfocusedBorderColor = activeBorderColor,
-                errorBorderColor = Color(0xFFEF4444),
-                focusedTextColor = Color(0xFF111811),
-                unfocusedTextColor = Color(0xFF111811)
+                errorBorderColor = AgriTheme.colors.redAccent,
+                focusedTextColor = AgriTheme.colors.textPrimary,
+                unfocusedTextColor = AgriTheme.colors.textPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -1012,7 +1012,7 @@ fun SocialLoginButton(
                 text = text,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF374151)
+                color = AgriTheme.colors.textPrimary
             )
         }
     }
@@ -1060,7 +1060,7 @@ fun ForgotPasswordDialog(
                     text = "Lupa Kata Sandi?",
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF111811)
+                    color = AgriTheme.colors.textPrimary
                 )
 
                 Spacer(modifier = Modifier.height(8.dp))
@@ -1068,7 +1068,7 @@ fun ForgotPasswordDialog(
                 Text(
                     text = "Masukkan alamat email Anda untuk menerima instruksi pemulihan kata sandi.",
                     fontSize = 13.sp,
-                    color = Color(0xFF6B7280),
+                    color = AgriTheme.colors.textSecondary,
                     textAlign = TextAlign.Center
                 )
 
