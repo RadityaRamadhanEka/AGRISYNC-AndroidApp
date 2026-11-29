@@ -13,11 +13,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -43,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -88,8 +93,23 @@ fun FarmerConsultationChatScreen(
         )
     }
 
+    val listState = rememberLazyListState()
+
+    fun currentTimeLabel(): String {
+        return java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date())
+    }
+
+    LaunchedEffect(chatMessages.size) {
+        if (chatMessages.isNotEmpty()) {
+            listState.animateScrollToItem(chatMessages.size)
+        }
+    }
+
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .imePadding(),
         containerColor = AgriTheme.colors.background,
         topBar = {
             // Header: Advisor Profile Bar
@@ -101,6 +121,7 @@ fun FarmerConsultationChatScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .statusBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -155,6 +176,7 @@ fun FarmerConsultationChatScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -187,8 +209,15 @@ fun FarmerConsultationChatScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(
                             onSend = {
-                                if (inputText.isNotEmpty()) {
-                                    chatMessages.add(ChatMessage("${chatMessages.size + 1}", inputText, "08:25", isOutgoing = true))
+                                if (inputText.isNotBlank()) {
+                                    chatMessages.add(
+                                        ChatMessage(
+                                            id = "${chatMessages.size + 1}",
+                                            text = inputText.trim(),
+                                            time = currentTimeLabel(),
+                                            isOutgoing = true
+                                        )
+                                    )
                                     inputText = ""
                                 }
                             }
@@ -200,8 +229,15 @@ fun FarmerConsultationChatScreen(
                         color = Color(0xFF2E7D32),
                         shadowElevation = 4.dp,
                         modifier = Modifier.clickable {
-                            if (inputText.isNotEmpty()) {
-                                chatMessages.add(ChatMessage("${chatMessages.size + 1}", inputText, "08:25", isOutgoing = true))
+                            if (inputText.isNotBlank()) {
+                                chatMessages.add(
+                                    ChatMessage(
+                                        id = "${chatMessages.size + 1}",
+                                        text = inputText.trim(),
+                                        time = currentTimeLabel(),
+                                        isOutgoing = true
+                                    )
+                                )
                                 inputText = ""
                             }
                         }
@@ -215,6 +251,7 @@ fun FarmerConsultationChatScreen(
         }
     ) { innerPadding ->
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding),

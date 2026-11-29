@@ -593,14 +593,19 @@ fun GrowthCycleCard(
                     )
                 }
 
-                // Day 18 of 35 Badge
+                // Dynamic Day & Stage Badge
+                val stageDayText = when (selectedStage) {
+                    0 -> "Day 7 of 35 (Seeding)"
+                    1 -> "Day 18 of 35"
+                    else -> "Day 35 of 35 (Harvest)"
+                }
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = PlantDarkGreen.copy(alpha = 0.1f),
                     border = androidx.compose.foundation.BorderStroke(1.dp, PlantDarkGreen.copy(alpha = 0.25f))
                 ) {
                     Text(
-                        text = "Day 18 of 35",
+                        text = stageDayText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
                         color = PlantDarkGreen,
@@ -979,7 +984,7 @@ fun GrowthRateChartCard(
         )
     }
 
-    var selectedPointVal by remember { mutableStateOf<Float?>(null) }
+    var selectedPointVal by remember(timeFilterIndex) { mutableStateOf<Float?>(null) }
 
     Card(
         modifier = modifier,

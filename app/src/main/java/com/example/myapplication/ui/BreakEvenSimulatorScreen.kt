@@ -166,7 +166,12 @@ fun BreakEvenSimulatorScreen(
                     enter = fadeIn(tween(800)) + slideInVertically(tween(800)) { 40 }
                 ) {
                     ProductionTargetCard(
-                        targetKg = 112
+                        targetKg = 112,
+                        onClick = {
+                            scope.launch {
+                                snackbarHostState.showSnackbar("BEP dihitung dari total biaya operasional dibagi margin per Kg (112 Kg).")
+                            }
+                        }
                     )
                 }
             }
@@ -178,7 +183,12 @@ fun BreakEvenSimulatorScreen(
                     enter = fadeIn(tween(1000)) + slideInVertically(tween(1000)) { 40 }
                 ) {
                     MinimumPriceCard(
-                        pricePerKg = "Rp 14.200"
+                        pricePerKg = "Rp 14.200",
+                        onClick = {
+                            scope.launch {
+                                snackbarHostState.showSnackbar("Harga minimal agar tidak rugi pada target panen 112 Kg adalah Rp 14.200/kg.")
+                            }
+                        }
                     )
                 }
             }
@@ -199,9 +209,9 @@ fun BreakEvenSimulatorScreen(
                 }
             }
 
-            // Extra Spacing for Bottom Bar
+            // Spacing for Bottom Bar
             item {
-                Spacer(modifier = Modifier.height(80.dp))
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
@@ -615,6 +625,28 @@ private fun BreakEvenThresholdCard(
                     }
                 )
 
+                // Live Profit/Loss Estimation Banner
+                val deltaKg = currentHarvestKg - bepKg
+                val estimatedNetRp = (deltaKg * 14200f).toInt()
+                val formattedNet = java.text.NumberFormat
+                    .getIntegerInstance(java.util.Locale("in", "ID"))
+                    .format(kotlin.math.abs(estimatedNetRp))
+                val projectionText = when {
+                    estimatedNetRp > 0 -> "Proyeksi Untung: +Rp $formattedNet"
+                    estimatedNetRp < 0 -> "Proyeksi Defisit: -Rp $formattedNet"
+                    else -> "Tepat di Titik Impas (Rp 0)"
+                }
+                Text(
+                    text = projectionText,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = when {
+                        estimatedNetRp > 0 -> AgriTheme.colors.greenEmphasis
+                        estimatedNetRp < 0 -> AgriTheme.colors.redAccent
+                        else -> AgriTheme.colors.textSecondary
+                    }
+                )
+
                 // Quick Preset Chips
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -660,10 +692,13 @@ private fun BreakEvenThresholdCard(
 // ---------------------------------------------------------------------------
 @Composable
 private fun ProductionTargetCard(
-    targetKg: Int
+    targetKg: Int,
+    onClick: () -> Unit = {}
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = AgriTheme.colors.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -728,10 +763,13 @@ private fun ProductionTargetCard(
 // ---------------------------------------------------------------------------
 @Composable
 private fun MinimumPriceCard(
-    pricePerKg: String
+    pricePerKg: String,
+    onClick: () -> Unit = {}
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = AgriTheme.colors.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)

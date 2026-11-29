@@ -350,18 +350,20 @@ fun AdvisorMessageCard(item: AdvisorMessageItem) {
                         color = AgriTheme.colors.textPrimary
                     )
 
-                    Surface(
-                        shape = CircleShape,
-                        color = AgriTheme.colors.mintBg,
-                        border = BorderStroke(1.dp, AgriTheme.colors.primary.copy(alpha = 0.3f))
-                    ) {
-                        Text(
-                            text = "NEW",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AgriTheme.colors.primary,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
-                        )
+                    if (item.isNew) {
+                        Surface(
+                            shape = CircleShape,
+                            color = AgriTheme.colors.mintBg,
+                            border = BorderStroke(1.dp, AgriTheme.colors.primary.copy(alpha = 0.3f))
+                        ) {
+                            Text(
+                                text = "NEW",
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AgriTheme.colors.primary,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                            )
+                        }
                     }
                 }
 

@@ -67,6 +67,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -125,7 +126,7 @@ fun FarmerCropProfilesScreen(
     }
 
     val crops = remember {
-        listOf(
+        mutableStateListOf(
             CropProfileItem(
                 id = "1",
                 name = "Cabai Merah",
@@ -211,12 +212,16 @@ fun FarmerCropProfilesScreen(
                 CropProfileScreenView.ADD_FORM -> {
                     AddCropProfileFormView(
                         onBackClick = { currentView = CropProfileScreenView.LIST },
-                        onSavedSuccess = { currentView = CropProfileScreenView.LIST }
+                        onSavedSuccess = { newCrop ->
+                            crops.add(0, newCrop.copy(id = "${crops.size + 1}"))
+                            currentView = CropProfileScreenView.LIST
+                        }
                     )
                 }
                 CropProfileScreenView.DETAIL -> {
+                    val selectedCropItem = crops.find { it.id == selectedCropId } ?: crops.first()
                     CropDetailOverviewView(
-                        cropId = selectedCropId,
+                        crop = selectedCropItem,
                         onBackClick = { currentView = CropProfileScreenView.LIST },
                         onNavigateAnalytics = onNavigateAnalytics,
                         onControlManualClick = onControlManualClick,
@@ -308,9 +313,26 @@ fun CropProfileListView(
             }
         }
 
-        // Crop Cards
-        items(crops) { crop ->
-            CropProfileCard(item = crop, onDetailClick = { onDetailClick(crop.id) })
+        // Filtered Crop Cards
+        val filteredCrops = crops.filter { crop ->
+            searchQuery.isBlank() ||
+                crop.name.contains(searchQuery, ignoreCase = true) ||
+                crop.variety.contains(searchQuery, ignoreCase = true)
+        }
+
+        if (filteredCrops.isEmpty()) {
+            item {
+                Text(
+                    text = "Tanaman \"$searchQuery\" tidak ditemukan.",
+                    fontSize = 14.sp,
+                    color = AgriTheme.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
+                )
+            }
+        } else {
+            items(filteredCrops, key = { it.id }) { crop ->
+                CropProfileCard(item = crop, onDetailClick = { onDetailClick(crop.id) })
+            }
         }
     }
 }
@@ -435,7 +457,7 @@ fun CropProfileCard(item: CropProfileItem, onDetailClick: () -> Unit) {
 @Composable
 fun AddCropProfileFormView(
     onBackClick: () -> Unit,
-    onSavedSuccess: () -> Unit
+    onSavedSuccess: (CropProfileItem) -> Unit
 ) {
     var selectedCrop by remember { mutableStateOf("Cabai Merah") }
     var seedCount by remember { mutableStateOf("500") }
@@ -510,6 +532,11 @@ fun AddCropProfileFormView(
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 modifier = Modifier.fillMaxWidth()
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { cropDropdownExpanded = true }
                             )
                             DropdownMenu(
                                 expanded = cropDropdownExpanded,
@@ -616,7 +643,33 @@ fun AddCropProfileFormView(
         item {
             Box(modifier = Modifier.padding(horizontal = 20.dp)) {
                 Button(
-                    onClick = onSavedSuccess,
+                    onClick = {
+                        val emoji = when (selectedCrop) {
+                            "Cabai Merah" -> "🌶️"
+                            "Selada Romaine" -> "🥬"
+                            "Tomat Ceri" -> "🍅"
+                            else -> "🌿"
+                        }
+                        val totalDays = estDuration.toIntOrNull()?.coerceAtLeast(1) ?: 30
+                        val seeds = seedCount.ifBlank { "100" }
+                        val area = landArea.ifBlank { "10" }
+                        onSavedSuccess(
+                            CropProfileItem(
+                                id = "new",
+                                name = selectedCrop,
+                                variety = if (isIotEnabled) "IoT Hidroponik" else "Konvensional",
+                                emoji = emoji,
+                                badgeText = if (isIotEnabled) "IoT Aktif" else "Terjadwal",
+                                badgeBgHex = 0xFFDCFCE7,
+                                badgeTextHex = 0xFF15803D,
+                                quantity = "$seeds Batang",
+                                landArea = "$area m²",
+                                progressDays = 1,
+                                totalDays = totalDays,
+                                progressColorHex = 0xFF2E7D32
+                            )
+                        )
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
@@ -643,12 +696,20 @@ fun AddCropProfileFormView(
 // ---------------------------------------------------------------------------
 @Composable
 fun CropDetailOverviewView(
-    cropId: String,
+    crop: CropProfileItem,
     onBackClick: () -> Unit,
     onNavigateAnalytics: () -> Unit,
     onControlManualClick: () -> Unit = {},
     onNutrientScheduleClick: () -> Unit = {}
 ) {
+    val progressRatio = (crop.progressDays.toFloat() / crop.totalDays.coerceAtLeast(1).toFloat())
+        .coerceIn(0f, 1f)
+    val stageLabel = when {
+        progressRatio < 0.25f -> "Seeding"
+        progressRatio < 0.85f -> "Vegetative"
+        else -> "Siap Panen"
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp),
@@ -679,7 +740,7 @@ fun CropDetailOverviewView(
                         }
                     }
 
-                    Text("Detail Cabai Merah", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
+                    Text("Detail ${crop.name}", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
                 }
             }
         }
@@ -728,11 +789,11 @@ fun CropDetailOverviewView(
                                             .clip(CircleShape)
                                             .background(Color(0xFF4ADE80))
                                     )
-                                    Text("IoT Aktif", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                    Text(crop.badgeText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                                 }
                             }
 
-                            Text("🌶️", fontSize = 32.sp)
+                            Text(crop.emoji, fontSize = 32.sp)
                         }
 
                         // Bottom Radial Health Badge
@@ -793,29 +854,29 @@ fun CropDetailOverviewView(
 
                         Surface(
                             shape = CircleShape,
-                            color = Color(0xFFDCFCE7),
-                            border = BorderStroke(1.dp, Color(0xFFBBF7D0))
+                            color = AgriTheme.colors.mintBg,
+                            border = BorderStroke(1.dp, AgriTheme.colors.primary.copy(alpha = 0.25f))
                         ) {
-                            Text("Vegetative", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFF15803D), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                            Text(stageLabel, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary, modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                         }
                     }
 
                     LinearProgressIndicator(
-                        progress = { 45f / 90f },
+                        progress = { progressRatio },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(10.dp)
                             .clip(CircleShape),
-                        color = Color(0xFF2E7D32),
-                        trackColor = Color(0xFFE5E7EB)
+                        color = AgriTheme.colors.primary,
+                        trackColor = AgriTheme.colors.grayBorder
                     )
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Day 45", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32))
-                        Text("Target 90 Hari", fontSize = 13.sp, color = Color(0xFF9CA3AF))
+                        Text("Day ${crop.progressDays} • ${crop.quantity}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary)
+                        Text("Target ${crop.totalDays} Hari • ${crop.landArea}", fontSize = 13.sp, color = AgriTheme.colors.textMuted)
                     }
                 }
             }

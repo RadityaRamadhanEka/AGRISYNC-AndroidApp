@@ -1,9 +1,13 @@
 package com.example.myapplication.ui
 
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,31 +25,29 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -55,8 +57,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,9 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -417,6 +418,11 @@ fun Glb3DWebViewer(
     glbAssetFileName: String = "hidroponik.glb",
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    var isLoading by remember { mutableStateOf(true) }
+    var hasLoadError by remember { mutableStateOf(false) }
+    var reloadNonce by remember { mutableIntStateOf(0) }
+
     val htmlContent = remember(glbAssetFileName) {
         """
         <!DOCTYPE html>
@@ -430,11 +436,11 @@ fun Glb3DWebViewer(
             <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
         </head>
         <body>
-            <model-viewer 
-                src="models/$glbAssetFileName" 
+            <model-viewer
+                src="https://appassets.androidplatform.net/assets/models/$glbAssetFileName"
                 alt="3D Hydroponic Farm Model"
-                auto-rotate 
-                camera-controls 
+                auto-rotate
+                camera-controls
                 shadow-intensity="1"
                 exposure="1"
                 bounds="tight">
@@ -444,22 +450,159 @@ fun Glb3DWebViewer(
         """.trimIndent()
     }
 
-    AndroidView(
-        modifier = modifier,
-        factory = { context ->
-            WebView(context).apply {
-                settings.javaScriptEnabled = true
-                settings.allowFileAccess = true
-                settings.allowContentAccess = true
-                settings.allowFileAccessFromFileURLs = true
-                settings.allowUniversalAccessFromFileURLs = true
-                settings.domStorageEnabled = true
-                settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                webViewClient = WebViewClient()
-                loadDataWithBaseURL("file:///android_asset/", htmlContent, "text/html", "UTF-8", null)
+    val webView = remember(context) {
+        WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+        }
+    }
+
+    DisposableEffect(webView) {
+        onDispose {
+            webView.stopLoading()
+            webView.destroy()
+        }
+    }
+
+    LaunchedEffect(webView, htmlContent, reloadNonce) {
+        isLoading = true
+        hasLoadError = false
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): WebResourceResponse? {
+                val url = request?.url ?: return null
+                if (url.host == "appassets.androidplatform.net") {
+                    val assetPath = url.path?.removePrefix("/assets/") ?: return null
+                    return runCatching {
+                        val mimeType = when {
+                            assetPath.endsWith(".glb", ignoreCase = true) -> "model/gltf-binary"
+                            assetPath.endsWith(".js", ignoreCase = true) -> "application/javascript"
+                            else -> "application/octet-stream"
+                        }
+                        WebResourceResponse(mimeType, "UTF-8", context.assets.open(assetPath))
+                    }.getOrNull()
+                }
+                return super.shouldInterceptRequest(view, request)
+            }
+
+            override fun onPageFinished(view: WebView?, url: String?) {
+                view?.evaluateJavascript(
+                    "(function(){ return !!window.customElements && !!window.customElements.get('model-viewer'); })()"
+                ) { result ->
+                    isLoading = false
+                    if (result != "true") {
+                        hasLoadError = true
+                    }
+                }
+            }
+
+            override fun onReceivedError(
+                view: WebView?,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
+                if (request?.isForMainFrame == true ||
+                    request?.url?.toString()?.contains("model-viewer") == true
+                ) {
+                    isLoading = false
+                    hasLoadError = true
+                }
             }
         }
-    )
+        webView.loadDataWithBaseURL(
+            "https://appassets.androidplatform.net/assets/",
+            htmlContent,
+            "text/html",
+            "UTF-8",
+            null
+        )
+    }
+
+    Box(modifier = modifier) {
+        if (!hasLoadError) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { webView }
+            )
+        } else {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Image(
+                    painter = painterResource(id = R.drawable.img_digital_twin),
+                    contentDescription = "Fallback Preview Digital Twin",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.65f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(
+                        modifier = Modifier.padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.WifiOff,
+                            contentDescription = null,
+                            tint = Color(0xFF4ADE80),
+                            modifier = Modifier.size(40.dp)
+                        )
+                        Text(
+                            text = "Renderer 3D Interaktif Membutuhkan Koneksi Internet",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                        Text(
+                            text = "Menampilkan pratinjau statis lahan hidroponik. Pastikan koneksi aktif lalu muat ulang.",
+                            fontSize = 12.sp,
+                            color = Color.White.copy(alpha = 0.8f)
+                        )
+                        Button(
+                            onClick = { reloadNonce++ },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = Color(0xFF2E7D32),
+                                contentColor = Color.White
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text("Muat Ulang 3D")
+                        }
+                    }
+                }
+            }
+        }
+
+        if (isLoading && !hasLoadError) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF0B1320).copy(alpha = 0.7f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    CircularProgressIndicator(color = Color(0xFF4ADE80))
+                    Text(
+                        text = "Memuat Model 3D Hidroponik...",
+                        fontSize = 12.sp,
+                        color = Color.White
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -501,6 +644,12 @@ fun SensorPillTag(
 // ---------------------------------------------------------------------------
 @Composable
 fun EcosystemControlSection() {
+    var growLightOn by remember { mutableStateOf(true) }
+    var nutritionOn by remember { mutableStateOf(true) }
+    var waterPumpOn by remember { mutableStateOf(false) }
+    var fanOn by remember { mutableStateOf(false) }
+    val activeCount = listOf(growLightOn, nutritionOn, waterPumpOn, fanOn).count { it }
+
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -519,7 +668,7 @@ fun EcosystemControlSection() {
                 color = AgriGreenMintCard
             ) {
                 Text(
-                    text = "4 DEVICES ACTIVE",
+                    text = "$activeCount DEVICES ACTIVE",
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = AgriGreenDark,
@@ -543,21 +692,23 @@ fun EcosystemControlSection() {
                 // Card 1: Lampu Grow
                 ControlCardItem(
                     title = "LAMPU GROW",
-                    value = "14:00 - 22:00",
-                    initialState = true,
+                    value = if (growLightOn) "14:00 - 22:00" else "OFF",
+                    isChecked = growLightOn,
+                    onCheckedChange = { growLightOn = it },
                     icon = Icons.Default.WbSunny,
                     iconBgActive = AgriGreenLight,
-                    progressType = 1
+                    progressType = if (growLightOn) 1 else 0
                 )
 
                 // Card 3: Nutrisi A/B
                 ControlCardItem(
                     title = "NUTRISI A/B",
-                    value = "Dosing 2.4ml/s",
-                    initialState = true,
+                    value = if (nutritionOn) "Dosing 2.4ml/s" else "OFF",
+                    isChecked = nutritionOn,
+                    onCheckedChange = { nutritionOn = it },
                     icon = Icons.Default.Science,
                     iconBgActive = AgriGreenLight,
-                    progressType = 2
+                    progressType = if (nutritionOn) 2 else 0
                 )
             }
 
@@ -569,23 +720,25 @@ fun EcosystemControlSection() {
                 // Card 2: Pompa Air
                 ControlCardItem(
                     title = "POMPA AIR",
-                    value = "OFF",
-                    subtext = "Next cycle: 18:00",
-                    initialState = false,
+                    value = if (waterPumpOn) "Active • 2.0 L/m" else "OFF",
+                    subtext = if (waterPumpOn) "Flow optimal" else "Next cycle: 18:00",
+                    isChecked = waterPumpOn,
+                    onCheckedChange = { waterPumpOn = it },
                     icon = Icons.Default.WaterDrop,
                     iconBgActive = AgriTheme.colors.blueInfoBg,
-                    progressType = 0
+                    progressType = if (waterPumpOn) 1 else 0
                 )
 
                 // Card 4: Kipas
                 ControlCardItem(
                     title = "KIPAS",
-                    value = "Standby",
-                    subtext = "Trigger at >26°C",
-                    initialState = false,
+                    value = if (fanOn) "ON • 1200 RPM" else "Standby",
+                    subtext = if (fanOn) "Sirkulasi aktif" else "Trigger at >26°C",
+                    isChecked = fanOn,
+                    onCheckedChange = { fanOn = it },
                     icon = Icons.Default.Air,
                     iconBgActive = AgriTheme.colors.grayBgAlt,
-                    progressType = 0
+                    progressType = if (fanOn) 1 else 0
                 )
             }
         }
@@ -597,12 +750,12 @@ fun ControlCardItem(
     title: String,
     value: String,
     subtext: String? = null,
-    initialState: Boolean,
+    isChecked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
     icon: ImageVector,
     iconBgActive: Color,
     progressType: Int // 0: None, 1: Full active bar, 2: Segmented bar
 ) {
-    var isChecked by remember { mutableStateOf(initialState) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -635,7 +788,7 @@ fun ControlCardItem(
 
                 Switch(
                     checked = isChecked,
-                    onCheckedChange = { isChecked = it },
+                    onCheckedChange = onCheckedChange,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = AgriToggleActiveThumb,
                         checkedTrackColor = AgriToggleActiveTrack,

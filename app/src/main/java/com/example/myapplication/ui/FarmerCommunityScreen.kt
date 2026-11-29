@@ -49,6 +49,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -103,7 +104,7 @@ fun FarmerCommunityScreen(
     var selectedGroupForum by remember { mutableStateOf<FarmerGroupItem?>(null) }
 
     val myGroups = remember {
-        listOf(
+        mutableStateListOf(
             FarmerGroupItem(
                 id = "1",
                 name = "Paguyuban Hidroponik Kota",
@@ -128,7 +129,7 @@ fun FarmerCommunityScreen(
     }
 
     val discussions = remember {
-        listOf(
+        mutableStateListOf(
             PopularDiscussionItem(
                 id = "1",
                 tag = "HOT TOPIC",
@@ -302,6 +303,18 @@ fun FarmerCommunityScreen(
                 }
             }
 
+            val filteredGroups = myGroups.filter { group ->
+                searchQuery.isBlank() ||
+                    group.name.contains(searchQuery, ignoreCase = true) ||
+                    group.location.contains(searchQuery, ignoreCase = true)
+            }
+            val filteredDiscussions = discussions.filter { post ->
+                searchQuery.isBlank() ||
+                    post.title.contains(searchQuery, ignoreCase = true) ||
+                    post.body.contains(searchQuery, ignoreCase = true) ||
+                    post.tag.contains(searchQuery, ignoreCase = true)
+            }
+
             // Section: Kelompok Saya
             item {
                 Column(
@@ -314,14 +327,18 @@ fun FarmerCommunityScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text("Kelompok Saya", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
-                        Text("Lihat Semua", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2E7D32), modifier = Modifier.clickable { showFindGroupModal = true })
+                        Text("Lihat Semua", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.primary, modifier = Modifier.clickable { showFindGroupModal = true })
                     }
 
-                    for (group in myGroups) {
-                        GroupCardItem(
-                            item = group,
-                            onClick = { selectedGroupForum = group }
-                        )
+                    if (filteredGroups.isEmpty()) {
+                        Text("Tidak ada kelompok yang cocok.", fontSize = 13.sp, color = AgriTheme.colors.textSecondary)
+                    } else {
+                        for (group in filteredGroups) {
+                            GroupCardItem(
+                                item = group,
+                                onClick = { selectedGroupForum = group }
+                            )
+                        }
                     }
                 }
             }
@@ -334,8 +351,12 @@ fun FarmerCommunityScreen(
                 ) {
                     Text("Forum Diskusi Terpopuler", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = AgriTheme.colors.textPrimary)
 
-                    for (post in discussions) {
-                        DiscussionPostCard(item = post)
+                    if (filteredDiscussions.isEmpty()) {
+                        Text("Belum ada diskusi yang cocok dengan \"$searchQuery\".", fontSize = 13.sp, color = AgriTheme.colors.textSecondary)
+                    } else {
+                        for (post in filteredDiscussions) {
+                            DiscussionPostCard(item = post)
+                        }
                     }
                 }
             }
@@ -377,10 +398,31 @@ fun FarmerCommunityScreen(
                         horizontalArrangement = Arrangement.End
                     ) {
                         Button(
-                            onClick = { showNewDiscussionModal = false },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32))
+                            onClick = {
+                                if (postTitle.isNotBlank() || postBody.isNotBlank()) {
+                                    discussions.add(
+                                        0,
+                                        PopularDiscussionItem(
+                                            id = "${discussions.size + 1}",
+                                            tag = "DISKUSI BARU",
+                                            timeAgo = "Baru saja",
+                                            title = postTitle.ifBlank { "Pertanyaan Petani" },
+                                            body = postBody.ifBlank { postTitle },
+                                            likesCount = "1",
+                                            commentsCount = "0 Komentar",
+                                            tagBgHex = 0xFFDCFCE7,
+                                            tagTextHex = 0xFF15803D
+                                        )
+                                    )
+                                }
+                                showNewDiscussionModal = false
+                            },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AgriTheme.colors.primary,
+                                contentColor = AgriTheme.colors.onPrimary
+                            )
                         ) {
-                            Text("Kirim Topik", color = Color.White)
+                            Text("Kirim Topik", color = AgriTheme.colors.onPrimary)
                         }
                     }
                 }
@@ -409,7 +451,24 @@ fun FarmerCommunityScreen(
                         }
                     }
                     Button(
-                        onClick = { showFindGroupModal = false },
+                        onClick = {
+                            if (myGroups.none { it.name == "Kelompok Tani Subur Makmur" }) {
+                                myGroups.add(
+                                    0,
+                                    FarmerGroupItem(
+                                        id = "${myGroups.size + 1}",
+                                        name = "Kelompok Tani Subur Makmur",
+                                        role = "Member",
+                                        memberCount = "150 Anggota",
+                                        location = "Kramat Jati",
+                                        newMessagesCount = "Baru bergabung",
+                                        avatarBgHex = 0xFFDCFCE7,
+                                        extraMembersText = "+8"
+                                    )
+                                )
+                            }
+                            showFindGroupModal = false
+                        },
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = AgriTheme.colors.primary,

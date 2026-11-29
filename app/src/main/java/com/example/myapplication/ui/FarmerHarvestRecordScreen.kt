@@ -502,6 +502,7 @@ fun FarmerHarvestRecordScreen(
     // Date Picker Calendar Modal (Figma node 90:639)
     if (isDatePickerOpen) {
         HarvestDatePickerModal(
+            initialDate = harvestDate,
             onDismiss = { isDatePickerOpen = false },
             onDateSelected = { date ->
                 harvestDate = date
@@ -528,20 +529,37 @@ fun WeeklyBarColumn(label: String, fillRatio: Float, color: Color) {
     }
 }
 
+private fun daysInHarvestMonth(monthZeroBased: Int, year: Int): Int {
+    return when (monthZeroBased) {
+        0, 2, 4, 6, 7, 9, 11 -> 31
+        3, 5, 8, 10 -> 30
+        1 -> if ((year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)) 29 else 28
+        else -> 31
+    }
+}
+
 // ---------------------------------------------------------------------------
 // HARVEST DATE PICKER MODAL (Figma Node 90:639)
 // ---------------------------------------------------------------------------
 @Composable
 fun HarvestDatePickerModal(
+    initialDate: String = "10/21/2026",
     onDismiss: () -> Unit,
     onDateSelected: (String) -> Unit
 ) {
-    var selectedDay by remember { mutableStateOf(8) }
-    var currentMonth by remember { mutableStateOf(9) } // 0-based: 9 = October
-    var currentYear by remember { mutableStateOf(2023) }
+    val parsedParts = remember(initialDate) { initialDate.split("/") }
+    val initMonth = (parsedParts.getOrNull(0)?.toIntOrNull()?.minus(1) ?: 9).coerceIn(0, 11)
+    val initDay = (parsedParts.getOrNull(1)?.toIntOrNull() ?: 21).coerceIn(1, 31)
+    val initYear = parsedParts.getOrNull(2)?.toIntOrNull() ?: 2026
+
+    var selectedDay by remember { mutableStateOf(initDay) }
+    var currentMonth by remember { mutableStateOf(initMonth) } // 0-based: 9 = October
+    var currentYear by remember { mutableStateOf(initYear) }
 
     val monthNames = listOf("Januari", "Februari", "Maret", "April", "Mei", "Juni",
         "Juli", "Agustus", "September", "Oktober", "November", "Desember")
+    val maxDays = daysInHarvestMonth(currentMonth, currentYear)
+    val clampedSelectedDay = selectedDay.coerceIn(1, maxDays)
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -593,8 +611,8 @@ fun HarvestDatePickerModal(
                     }
                 }
 
-                // Days grid 1 - 31
-                val daysList = (1..31).toList()
+                // Days grid 1 - maxDays
+                val daysList = (1..maxDays).toList()
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val rows = daysList.chunked(7)
                     for (row in rows) {
@@ -603,13 +621,17 @@ fun HarvestDatePickerModal(
                             horizontalArrangement = Arrangement.SpaceAround
                         ) {
                             for (dayNum in row) {
-                                val isSelected = dayNum == selectedDay
+                                val isSelected = dayNum == clampedSelectedDay
                                 Box(
                                     modifier = Modifier
                                         .size(34.dp)
                                         .clip(CircleShape)
-                                        .background(if (isSelected) Color(0xFF2E7D32) else Color.Transparent)
-                                        .border(if (dayNum == 12) BorderStroke(1.dp, Color(0xFF4ADE80)) else BorderStroke(0.dp, Color.Transparent), CircleShape)
+                                        .background(if (isSelected) AgriTheme.colors.primary else Color.Transparent)
+                                        .border(
+                                            if (dayNum == 12) BorderStroke(1.dp, Color(0xFF4ADE80))
+                                            else BorderStroke(0.dp, Color.Transparent),
+                                            CircleShape
+                                        )
                                         .clickable { selectedDay = dayNum },
                                     contentAlignment = Alignment.Center
                                 ) {
@@ -617,7 +639,7 @@ fun HarvestDatePickerModal(
                                         text = "$dayNum",
                                         fontSize = 13.sp,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                        color = if (isSelected) Color.White else AgriTheme.colors.textPrimary
+                                        color = if (isSelected) AgriTheme.colors.onPrimary else AgriTheme.colors.textPrimary
                                     )
                                 }
                             }
@@ -645,7 +667,11 @@ fun HarvestDatePickerModal(
                     }
 
                     Button(
-                        onClick = { onDateSelected("10/$selectedDay/2023") },
+                        onClick = {
+                            val monthText = (currentMonth + 1).toString().padStart(2, '0')
+                            val dayText = clampedSelectedDay.toString().padStart(2, '0')
+                            onDateSelected("$monthText/$dayText/$currentYear")
+                        },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
