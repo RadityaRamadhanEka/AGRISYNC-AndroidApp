@@ -94,6 +94,7 @@ fun FarmerCommunityScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -177,7 +178,8 @@ fun FarmerCommunityScreen(
                         2 -> onNavigateAnalytics()
                         3 -> { /* Current screen */ }
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

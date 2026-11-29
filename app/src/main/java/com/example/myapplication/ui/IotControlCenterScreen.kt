@@ -220,6 +220,7 @@ fun IotControlCenterScreen(
     onNavigateAnalitik: () -> Unit = {},
     onNavigateEnergy: () -> Unit = {},
     onNavigatePetani: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var isAutoMode by remember { mutableStateOf(false) }
@@ -246,7 +247,8 @@ fun IotControlCenterScreen(
                         2 -> onNavigateAnalitik()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

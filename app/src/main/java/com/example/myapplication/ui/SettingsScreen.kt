@@ -78,6 +78,7 @@ fun SettingsScreen(
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
     onNavigatePetani: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     onSignOut: () -> Unit = {}
 ) {
     var showSignOutDialog by remember { mutableStateOf(false) }
@@ -97,7 +98,8 @@ fun SettingsScreen(
                         2 -> onNavigateAnalytics()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

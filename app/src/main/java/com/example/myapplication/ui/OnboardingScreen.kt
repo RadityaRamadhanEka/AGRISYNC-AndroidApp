@@ -1,5 +1,6 @@
 package com.example.myapplication.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -76,9 +77,14 @@ import com.example.myapplication.ui.theme.MyApplicationTheme
 fun OnboardingScreen(
     onOnboardingFinished: () -> Unit = {},
     onSkip: () -> Unit = {},
+    onLoginClick: () -> Unit = onSkip,
     modifier: Modifier = Modifier
 ) {
     var currentPage by remember { mutableIntStateOf(0) }
+
+    BackHandler(enabled = currentPage > 0) {
+        currentPage--
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -162,7 +168,9 @@ fun OnboardingScreen(
                         color = Color(0xFF13EC1E),
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
-                            .clickable { onSkip() }
+                            .clickable {
+                                if (currentPage == 2) onLoginClick() else onSkip()
+                            }
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
@@ -210,6 +218,7 @@ fun OnboardingScreen(
                                     .height(8.dp)
                                     .width(if (isSelected) 36.dp else 8.dp)
                                     .clip(CircleShape)
+                                    .clickable { currentPage = index }
                                     .background(
                                         if (isSelected) Color(0xFF13EC1E)
                                         else Color(0xFFD1D5DB)

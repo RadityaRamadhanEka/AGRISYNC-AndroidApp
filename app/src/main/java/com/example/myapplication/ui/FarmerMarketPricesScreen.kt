@@ -84,6 +84,7 @@ fun FarmerMarketPricesScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Harga Petani, 1: Harga Pengepul, 2: Pasar Utama
@@ -155,7 +156,8 @@ fun FarmerMarketPricesScreen(
                         2 -> onNavigateAnalytics()
                         3 -> { /* Current screen */ }
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

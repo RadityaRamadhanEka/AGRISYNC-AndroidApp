@@ -82,7 +82,8 @@ fun DeviceConnectivityScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
-    onNavigatePetani: () -> Unit = {}
+    onNavigatePetani: () -> Unit = {},
+    onScanClick: () -> Unit = {}
 ) {
     var showAddDeviceModal by remember { mutableStateOf(false) }
     var selectedDeviceForOptions by remember { mutableStateOf<String?>(null) }
@@ -104,7 +105,8 @@ fun DeviceConnectivityScreen(
                         2 -> onNavigateAnalytics()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

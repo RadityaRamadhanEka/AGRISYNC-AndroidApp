@@ -58,7 +58,8 @@ fun NotificationPreferencesScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
-    onNavigatePetani: () -> Unit = {}
+    onNavigatePetani: () -> Unit = {},
+    onScanClick: () -> Unit = {}
 ) {
     var systemAlerts by remember { mutableStateOf(true) }
     var cropReminders by remember { mutableStateOf(true) }
@@ -78,7 +79,8 @@ fun NotificationPreferencesScreen(
                         2 -> onNavigateAnalytics()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

@@ -78,7 +78,8 @@ fun EditProfileScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
-    onNavigatePetani: () -> Unit = {}
+    onNavigatePetani: () -> Unit = {},
+    onScanClick: () -> Unit = {}
 ) {
     var fullName by remember { mutableStateOf("Raditya") }
     var email by remember { mutableStateOf("raditya@agrisync.com") }
@@ -104,7 +105,8 @@ fun EditProfileScreen(
                         2 -> onNavigateAnalytics()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

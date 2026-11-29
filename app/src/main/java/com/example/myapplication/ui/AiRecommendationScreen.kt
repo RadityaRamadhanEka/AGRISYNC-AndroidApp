@@ -139,26 +139,9 @@ fun AiRecommendationScreen(
                         2 -> onNavigateAnalytics()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onScanClick,
-                modifier = Modifier
-                    .offset(y = (-20).dp)
-                    .size(56.dp),
-                shape = CircleShape,
-                containerColor = AgriGreenDark,
-                contentColor = Color.White,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.QrCodeScanner,
-                    contentDescription = "Scan QR",
-                    modifier = Modifier.size(26.dp)
-                )
-            }
         }
     ) { innerPadding ->
         LazyColumn(

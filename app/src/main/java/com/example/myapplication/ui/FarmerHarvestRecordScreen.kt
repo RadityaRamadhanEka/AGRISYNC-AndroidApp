@@ -79,6 +79,7 @@ fun FarmerHarvestRecordScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var farmerName by remember { mutableStateOf("Raditya") }
@@ -108,7 +109,8 @@ fun FarmerHarvestRecordScreen(
                         2 -> onNavigateAnalytics()
                         3 -> { /* Current screen */ }
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

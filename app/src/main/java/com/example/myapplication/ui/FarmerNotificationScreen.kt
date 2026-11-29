@@ -78,6 +78,7 @@ fun FarmerNotificationScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedFilter by remember { mutableIntStateOf(0) } // 0: Semua, 1: Pesan Penyuluh, 2: Sistem
@@ -141,7 +142,8 @@ fun FarmerNotificationScreen(
                         2 -> onNavigateAnalytics()
                         3 -> { /* Current screen */ }
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

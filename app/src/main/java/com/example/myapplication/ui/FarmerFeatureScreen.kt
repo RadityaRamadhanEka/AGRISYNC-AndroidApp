@@ -1,5 +1,6 @@
 package com.example.myapplication.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -153,9 +154,14 @@ fun FarmerFeatureScreen(
     onNavigateToHome: () -> Unit = {},
     onNavigateToControl: () -> Unit = {},
     onNavigateToAnalytics: () -> Unit = {},
+    onNavigateToScan: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var activeSubScreen by remember { mutableStateOf(FarmerSubScreen.MAIN) }
+
+    BackHandler(enabled = activeSubScreen != FarmerSubScreen.MAIN) {
+        activeSubScreen = FarmerSubScreen.MAIN
+    }
 
     when (activeSubScreen) {
         FarmerSubScreen.MAIN -> {
@@ -163,6 +169,7 @@ fun FarmerFeatureScreen(
                 onNavigateToHome = onNavigateToHome,
                 onNavigateToControl = onNavigateToControl,
                 onNavigateToAnalytics = onNavigateToAnalytics,
+                onNavigateToScan = onNavigateToScan,
                 onOpenTipsArticle = { activeSubScreen = FarmerSubScreen.TIPS_ARTICLE },
                 onOpenHarvestRecord = { activeSubScreen = FarmerSubScreen.HARVEST_RECORD },
                 onOpenMarketPrices = { activeSubScreen = FarmerSubScreen.MARKET_PRICES },
@@ -186,6 +193,7 @@ fun FarmerFeatureScreen(
                 onNavigateHome = onNavigateToHome,
                 onNavigateControl = onNavigateToControl,
                 onNavigateAnalytics = onNavigateToAnalytics,
+                onScanClick = onNavigateToScan,
                 modifier = modifier
             )
         }
@@ -195,6 +203,7 @@ fun FarmerFeatureScreen(
                 onNavigateHome = onNavigateToHome,
                 onNavigateControl = onNavigateToControl,
                 onNavigateAnalytics = onNavigateToAnalytics,
+                onScanClick = onNavigateToScan,
                 modifier = modifier
             )
         }
@@ -204,6 +213,7 @@ fun FarmerFeatureScreen(
                 onNavigateHome = onNavigateToHome,
                 onNavigateControl = onNavigateToControl,
                 onNavigateAnalytics = onNavigateToAnalytics,
+                onScanClick = onNavigateToScan,
                 modifier = modifier
             )
         }
@@ -219,6 +229,7 @@ fun FarmerFeatureScreen(
                 onNavigateHome = onNavigateToHome,
                 onNavigateControl = onNavigateToControl,
                 onNavigateAnalytics = onNavigateToAnalytics,
+                onScanClick = onNavigateToScan,
                 modifier = modifier
             )
         }
@@ -230,6 +241,7 @@ fun FarmerFeatureScreen(
                 onNavigateAnalytics = onNavigateToAnalytics,
                 onControlManualClick = onNavigateToControl,
                 onNutrientScheduleClick = onNavigateToControl,
+                onScanClick = onNavigateToScan,
                 modifier = modifier
             )
         }
@@ -239,6 +251,7 @@ fun FarmerFeatureScreen(
                 onNavigateHome = onNavigateToHome,
                 onNavigateControl = onNavigateToControl,
                 onNavigateAnalytics = onNavigateToAnalytics,
+                onScanClick = onNavigateToScan,
                 modifier = modifier
             )
         }
@@ -251,6 +264,7 @@ fun FarmerFeatureMainContent(
     onNavigateToHome: () -> Unit = {},
     onNavigateToControl: () -> Unit = {},
     onNavigateToAnalytics: () -> Unit = {},
+    onNavigateToScan: () -> Unit = {},
     onOpenTipsArticle: () -> Unit = {},
     onOpenHarvestRecord: () -> Unit = {},
     onOpenMarketPrices: () -> Unit = {},
@@ -290,7 +304,8 @@ fun FarmerFeatureMainContent(
                         2 -> onNavigateToAnalytics()
                         3 -> { /* Already on Petani */ }
                     }
-                }
+                },
+                onScanClick = onNavigateToScan
             )
         }
     ) { innerPadding ->

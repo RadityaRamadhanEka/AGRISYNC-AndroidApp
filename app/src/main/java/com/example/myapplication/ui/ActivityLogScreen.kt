@@ -259,10 +259,11 @@ fun ActivityLogScreen(
     onNavigateToAnalytics: () -> Unit = {},
     onNavigateToDigitalTwin: () -> Unit = {},
     onNavigateToControl: () -> Unit = {},
-    onNavigateToPetani: () -> Unit = {}
+    onNavigateToPetani: () -> Unit = {},
+    onScanClick: () -> Unit = {}
 ) {
     var selectedTab by remember { mutableStateOf(ActivityTabFilter.ALL) }
-    var selectedBottomTab by remember { mutableIntStateOf(0) }
+    var selectedBottomTab by remember { mutableIntStateOf(-1) }
     var searchQuery by remember { mutableStateOf("") }
     var isSearchVisible by remember { mutableStateOf(false) }
     var isRefreshing by remember { mutableStateOf(false) }
@@ -297,7 +298,8 @@ fun ActivityLogScreen(
                         2 -> onNavigateToAnalytics()
                         3 -> onNavigateToPetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

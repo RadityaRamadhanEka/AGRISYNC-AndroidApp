@@ -153,38 +153,9 @@ fun AnalyticsDetailScreen(
                         2 -> { /* Already on Analytics */ }
                         3 -> onNavigateToPetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onScanClick,
-                modifier = Modifier
-                    .offset(y = (-22).dp)
-                    .size(58.dp)
-                    .clickableWithScale { },
-                shape = CircleShape,
-                containerColor = PlantDarkGreen,
-                contentColor = Color.White,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            brush = Brush.linearGradient(
-                                colors = listOf(PlantDarkGreen, PlantLightGreen)
-                            )
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.QrCodeScanner,
-                        contentDescription = "Scan QR",
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            }
         }
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize()) {

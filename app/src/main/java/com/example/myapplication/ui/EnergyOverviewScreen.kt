@@ -188,8 +188,10 @@ private fun energyBreakdownItems(): List<EnergyBreakdownItem> = listOf(
 fun EnergyOverviewScreen(
     onBackClick: () -> Unit = {},
     onNavigateHome: () -> Unit = {},
+    onNavigateControl: () -> Unit = onBackClick,
     onNavigateAnalitik: () -> Unit = {},
     onNavigatePetani: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var showDatePickerDialog by remember { mutableStateOf(false) }
@@ -204,11 +206,12 @@ fun EnergyOverviewScreen(
                 onTabSelected = { tab ->
                     when (tab) {
                         0 -> onNavigateHome()
-                        1 -> { /* Already on Kontrol */ }
+                        1 -> onNavigateControl()
                         2 -> onNavigateAnalitik()
                         3 -> onNavigatePetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

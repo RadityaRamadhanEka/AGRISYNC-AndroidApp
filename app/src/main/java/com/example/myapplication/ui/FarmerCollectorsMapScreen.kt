@@ -95,6 +95,7 @@ fun FarmerCollectorsMapScreen(
     onNavigateHome: () -> Unit = {},
     onNavigateControl: () -> Unit = {},
     onNavigateAnalytics: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
@@ -209,7 +210,8 @@ fun FarmerCollectorsMapScreen(
                         2 -> onNavigateAnalytics()
                         3 -> { /* Current screen */ }
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->

@@ -116,26 +116,9 @@ fun FeasibilityAnalysisScreen(
                         2 -> onNavigateToAnalytics()
                         3 -> onNavigateToPetani()
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onScanClick,
-                modifier = Modifier
-                    .offset(y = (-20).dp)
-                    .size(56.dp),
-                shape = CircleShape,
-                containerColor = AgriTheme.colors.primary,
-                contentColor = Color.White,
-                elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.QrCodeScanner,
-                    contentDescription = "Scan QR",
-                    modifier = Modifier.size(26.dp)
-                )
-            }
         }
     ) { innerPadding ->
         LazyColumn(

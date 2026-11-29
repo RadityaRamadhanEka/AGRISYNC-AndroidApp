@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1194,6 +1195,7 @@ fun AgriSyncBottomBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .height(68.dp)
                     .padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.SpaceAround,
@@ -1240,6 +1242,7 @@ fun AgriSyncBottomBar(
         FloatingActionButton(
             onClick = { onScanClick() },
             modifier = Modifier
+                .navigationBarsPadding()
                 .offset(y = (-20).dp)
                 .size(56.dp),
             shape = CircleShape,

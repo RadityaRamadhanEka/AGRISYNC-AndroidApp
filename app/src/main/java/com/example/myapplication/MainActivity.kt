@@ -1,22 +1,28 @@
 package com.example.myapplication
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.myapplication.ui.ActivityLogScreen
 import com.example.myapplication.ui.AgriSyncHomeScreen
@@ -47,7 +53,41 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            var isDarkMode by remember { mutableStateOf(false) }
+            var isDarkMode by rememberSaveable { mutableStateOf(false) }
+            var backStack by rememberSaveable { mutableStateOf(intArrayOf(10)) }
+            var showWelcomeHelpDialog by remember { mutableStateOf(false) }
+
+            val currentScreen = backStack.lastOrNull() ?: 0
+
+            fun navigateTo(screen: Int) {
+                if (backStack.lastOrNull() != screen) {
+                    backStack = backStack + screen
+                }
+            }
+
+            fun navigateRootTab(tabScreen: Int) {
+                backStack = if (tabScreen == 0) intArrayOf(0) else intArrayOf(0, tabScreen)
+            }
+
+            fun popBack(fallback: Int = 0) {
+                backStack = if (backStack.size > 1) {
+                    backStack.dropLast(1).toIntArray()
+                } else {
+                    intArrayOf(fallback)
+                }
+            }
+
+            fun completeAuth() {
+                backStack = intArrayOf(0)
+            }
+
+            fun signOut() {
+                backStack = intArrayOf(12)
+            }
+
+            BackHandler(enabled = backStack.size > 1) {
+                popBack()
+            }
 
             // Keep system bar icons legible when the in-app theme switches
             LaunchedEffect(isDarkMode) {
@@ -62,159 +102,204 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = AgriTheme.colors.background
                 ) {
-                    var currentScreen by remember { mutableIntStateOf(10) }
-
                     when (currentScreen) {
                         10 -> SplashScreen(
-                            onSplashFinished = { currentScreen = 11 }
+                            onSplashFinished = { backStack = intArrayOf(11) }
                         )
                         11 -> OnboardingScreen(
-                            onOnboardingFinished = { currentScreen = 12 },
-                            onSkip = { currentScreen = 12 }
+                            onOnboardingFinished = { navigateTo(12) },
+                            onSkip = { navigateTo(12) },
+                            onLoginClick = { backStack = intArrayOf(12, 13) }
                         )
                         12 -> WelcomeScreen(
-                            onGetStarted = { currentScreen = 14 },
-                            onLogin = { currentScreen = 13 },
-                            onHelpClick = { currentScreen = 15 }
+                            onGetStarted = { navigateTo(14) },
+                            onLogin = { navigateTo(13) },
+                            onHelpClick = { showWelcomeHelpDialog = true }
                         )
                         13 -> LoginScreen(
-                            onAuthSuccess = { currentScreen = 0 },
-                            onNavigateToRegister = { currentScreen = 14 },
-                            onBackClick = { currentScreen = 12 }
+                            onAuthSuccess = { completeAuth() },
+                            onNavigateToRegister = { backStack = intArrayOf(12, 14) },
+                            onBackClick = { popBack(fallback = 12) }
                         )
                         14 -> RegisterScreen(
-                            onAuthSuccess = { currentScreen = 0 },
-                            onNavigateToLogin = { currentScreen = 13 },
-                            onBackClick = { currentScreen = 12 }
+                            onAuthSuccess = { completeAuth() },
+                            onNavigateToLogin = { backStack = intArrayOf(12, 13) },
+                            onBackClick = { popBack(fallback = 12) }
                         )
                         0 -> AgriSyncHomeScreen(
-                            onNavigateToAnalytics = { currentScreen = 1 },
-                            onNavigateToDigitalTwin = { currentScreen = 2 },
-                            onNavigateToRecommendation = { currentScreen = 3 },
-                            onNavigateToProductionManagement = { currentScreen = 4 },
-                            onNavigateToActivityLog = { currentScreen = 7 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToPetani = { currentScreen = 15 },
-                            onNavigateToSettings = { currentScreen = 16 },
-                            onNavigateToScan = { currentScreen = 20 }
+                            onNavigateToAnalytics = { navigateRootTab(1) },
+                            onNavigateToDigitalTwin = { navigateTo(2) },
+                            onNavigateToRecommendation = { navigateTo(3) },
+                            onNavigateToProductionManagement = { navigateTo(4) },
+                            onNavigateToActivityLog = { navigateTo(7) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToPetani = { navigateRootTab(15) },
+                            onNavigateToSettings = { navigateTo(16) },
+                            onNavigateToScan = { navigateTo(20) }
                         )
                         1 -> AnalyticsDetailScreen(
-                            onBackClick = { currentScreen = 0 },
-                            onNavigateToHome = { currentScreen = 0 },
-                            onNavigateToProductionManagement = { currentScreen = 4 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToPetani = { currentScreen = 15 },
-                            onScanClick = { currentScreen = 20 }
+                            onBackClick = { popBack() },
+                            onNavigateToHome = { navigateRootTab(0) },
+                            onNavigateToProductionManagement = { navigateTo(4) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToPetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         2 -> DigitalTwinScreen(
-                            onBackClick = { currentScreen = 0 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateControl = { currentScreen = 8 },
-                            onNavigateAnalytics = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 },
-                            onScanClick = { currentScreen = 20 }
+                            onBackClick = { popBack() },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalytics = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         3 -> AiRecommendationScreen(
-                            onBackClick = { currentScreen = 0 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateControl = { currentScreen = 8 },
-                            onNavigateAnalytics = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 },
-                            onScanClick = { currentScreen = 20 }
+                            onBackClick = { popBack() },
+                            onSelectPlant = { plant ->
+                                Toast.makeText(
+                                    this@MainActivity,
+                                    "${plant.name} dipilih untuk jadwal tanam",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                                navigateTo(4)
+                            },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalytics = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         4 -> ProductionManagementScreen(
-                            onNavigateToHome = { currentScreen = 0 },
-                            onNavigateToAnalytics = { currentScreen = 1 },
-                            onNavigateToDigitalTwin = { currentScreen = 2 },
-                            onNavigateToRecommendation = { currentScreen = 3 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToPetani = { currentScreen = 15 },
-                            onNavigateToSettings = { currentScreen = 16 },
-                            onNavigateToFeasibility = { currentScreen = 5 },
-                            onNavigateToBEPSimulator = { currentScreen = 6 },
-                            onScanClick = { currentScreen = 20 }
+                            onNavigateToHome = { navigateRootTab(0) },
+                            onNavigateToAnalytics = { navigateRootTab(1) },
+                            onNavigateToDigitalTwin = { navigateTo(2) },
+                            onNavigateToRecommendation = { navigateTo(3) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToPetani = { navigateRootTab(15) },
+                            onNavigateToSettings = { navigateTo(16) },
+                            onNavigateToFeasibility = { navigateTo(5) },
+                            onNavigateToBEPSimulator = { navigateTo(6) },
+                            onScanClick = { navigateTo(20) }
                         )
                         5 -> FeasibilityAnalysisScreen(
-                            onBackClick = { currentScreen = 4 },
-                            onNavigateToHome = { currentScreen = 0 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToProductionManagement = { currentScreen = 4 },
-                            onNavigateToAnalytics = { currentScreen = 1 },
-                            onNavigateToPetani = { currentScreen = 15 },
-                            onNavigateToSettings = { currentScreen = 16 },
-                            onScanClick = { currentScreen = 20 }
+                            onBackClick = { popBack(fallback = 4) },
+                            onNavigateToHome = { navigateRootTab(0) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToProductionManagement = { popBack(fallback = 4) },
+                            onNavigateToAnalytics = { navigateRootTab(1) },
+                            onNavigateToPetani = { navigateRootTab(15) },
+                            onNavigateToSettings = { navigateTo(16) },
+                            onScanClick = { navigateTo(20) }
                         )
                         6 -> BreakEvenSimulatorScreen(
-                            onBackClick = { currentScreen = 4 },
-                            onNavigateToHome = { currentScreen = 0 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToProductionManagement = { currentScreen = 4 },
-                            onNavigateToAnalytics = { currentScreen = 1 },
-                            onNavigateToPetani = { currentScreen = 15 },
-                            onNavigateToSettings = { currentScreen = 16 },
-                            onScanClick = { currentScreen = 20 }
+                            onBackClick = { popBack(fallback = 4) },
+                            onNavigateToHome = { navigateRootTab(0) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToProductionManagement = { popBack(fallback = 4) },
+                            onNavigateToAnalytics = { navigateRootTab(1) },
+                            onNavigateToPetani = { navigateRootTab(15) },
+                            onNavigateToSettings = { navigateTo(16) },
+                            onScanClick = { navigateTo(20) }
                         )
                         7 -> ActivityLogScreen(
-                            onBackClick = { currentScreen = 0 },
-                            onNavigateToHome = { currentScreen = 0 },
-                            onNavigateToAnalytics = { currentScreen = 1 },
-                            onNavigateToDigitalTwin = { currentScreen = 2 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToPetani = { currentScreen = 15 }
+                            onBackClick = { popBack() },
+                            onNavigateToHome = { navigateRootTab(0) },
+                            onNavigateToAnalytics = { navigateRootTab(1) },
+                            onNavigateToDigitalTwin = { navigateTo(2) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToPetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         8 -> IotControlCenterScreen(
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateAnalitik = { currentScreen = 1 },
-                            onNavigateEnergy = { currentScreen = 9 },
-                            onNavigatePetani = { currentScreen = 15 }
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateAnalitik = { navigateRootTab(1) },
+                            onNavigateEnergy = { navigateTo(9) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         9 -> EnergyOverviewScreen(
-                            onBackClick = { currentScreen = 8 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateAnalitik = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 }
+                            onBackClick = { popBack(fallback = 8) },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalitik = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         15 -> FarmerFeatureScreen(
-                            onNavigateToHome = { currentScreen = 0 },
-                            onNavigateToControl = { currentScreen = 8 },
-                            onNavigateToAnalytics = { currentScreen = 1 }
+                            onNavigateToHome = { navigateRootTab(0) },
+                            onNavigateToControl = { navigateRootTab(8) },
+                            onNavigateToAnalytics = { navigateRootTab(1) },
+                            onNavigateToScan = { navigateTo(20) }
                         )
                         16 -> SettingsScreen(
                             isDarkMode = isDarkMode,
                             onToggleDarkMode = { isDarkMode = it },
-                            onNavigateToEditProfile = { currentScreen = 17 },
-                            onNavigateToDeviceConnectivity = { currentScreen = 18 },
-                            onNavigateToNotificationPreferences = { currentScreen = 19 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateControl = { currentScreen = 8 },
-                            onNavigateAnalytics = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 },
-                            onSignOut = { currentScreen = 12 }
+                            onNavigateToEditProfile = { navigateTo(17) },
+                            onNavigateToDeviceConnectivity = { navigateTo(18) },
+                            onNavigateToNotificationPreferences = { navigateTo(19) },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalytics = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) },
+                            onSignOut = { signOut() }
                         )
                         17 -> EditProfileScreen(
-                            onBackClick = { currentScreen = 16 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateControl = { currentScreen = 8 },
-                            onNavigateAnalytics = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 }
+                            onBackClick = { popBack(fallback = 16) },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalytics = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         18 -> DeviceConnectivityScreen(
-                            onBackClick = { currentScreen = 16 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateControl = { currentScreen = 8 },
-                            onNavigateAnalytics = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 }
+                            onBackClick = { popBack(fallback = 16) },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalytics = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         19 -> NotificationPreferencesScreen(
-                            onBackClick = { currentScreen = 16 },
-                            onNavigateHome = { currentScreen = 0 },
-                            onNavigateControl = { currentScreen = 8 },
-                            onNavigateAnalytics = { currentScreen = 1 },
-                            onNavigatePetani = { currentScreen = 15 }
+                            onBackClick = { popBack(fallback = 16) },
+                            onNavigateHome = { navigateRootTab(0) },
+                            onNavigateControl = { navigateRootTab(8) },
+                            onNavigateAnalytics = { navigateRootTab(1) },
+                            onNavigatePetani = { navigateRootTab(15) },
+                            onScanClick = { navigateTo(20) }
                         )
                         20 -> PlantScanScreen(
-                            onBackClick = { currentScreen = 0 },
-                            onNavigateToRecommendation = { currentScreen = 3 }
+                            onBackClick = { popBack(fallback = 0) },
+                            onNavigateToRecommendation = { navigateTo(3) }
+                        )
+                    }
+
+                    if (showWelcomeHelpDialog) {
+                        AlertDialog(
+                            onDismissRequest = { showWelcomeHelpDialog = false },
+                            containerColor = AgriTheme.colors.surface,
+                            title = {
+                                Text(
+                                    text = "Pusat Bantuan AgriSync",
+                                    fontWeight = FontWeight.Bold,
+                                    color = AgriTheme.colors.textPrimary
+                                )
+                            },
+                            text = {
+                                Text(
+                                    text = "Silakan tekan \"DAFTAR SEKARANG\" untuk membuat akun baru, atau pilih \"Masuk\" jika Anda sudah memiliki akun petani AgriSync.",
+                                    color = AgriTheme.colors.textSecondary
+                                )
+                            },
+                            confirmButton = {
+                                TextButton(onClick = { showWelcomeHelpDialog = false }) {
+                                    Text(
+                                        text = "Mengerti",
+                                        fontWeight = FontWeight.Bold,
+                                        color = AgriTheme.colors.primary
+                                    )
+                                }
+                            }
                         )
                     }
                 }

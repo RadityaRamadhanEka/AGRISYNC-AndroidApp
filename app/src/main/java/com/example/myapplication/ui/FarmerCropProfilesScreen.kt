@@ -1,5 +1,6 @@
 package com.example.myapplication.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -112,11 +113,16 @@ fun FarmerCropProfilesScreen(
     onNavigateAnalytics: () -> Unit = {},
     onControlManualClick: () -> Unit = {},
     onNutrientScheduleClick: () -> Unit = {},
+    onScanClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var currentView by remember { mutableStateOf(CropProfileScreenView.LIST) }
     var selectedCropId by remember { mutableStateOf("1") }
     var searchQuery by remember { mutableStateOf("") }
+
+    BackHandler(enabled = currentView != CropProfileScreenView.LIST) {
+        currentView = CropProfileScreenView.LIST
+    }
 
     val crops = remember {
         listOf(
@@ -178,7 +184,8 @@ fun FarmerCropProfilesScreen(
                         2 -> onNavigateAnalytics()
                         3 -> { /* Current screen */ }
                     }
-                }
+                },
+                onScanClick = onScanClick
             )
         }
     ) { innerPadding ->
