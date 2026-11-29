@@ -159,7 +159,7 @@ Untuk menjalankan proyek ini di lingkungan pengembangan local Anda:
 
 1. **Clone Repositori Ini**:
    ```bash
-   git clone https://github.com/username/AGRISYNC-AndroidApp.git
+   git clone https://github.com/RadityaRamadhanEka/AGRISYNC-AndroidApp.git
    cd AGRISYNC-AndroidApp
    ```
 
@@ -178,7 +178,7 @@ Untuk menjalankan proyek ini di lingkungan pengembangan local Anda:
 ## 🔮 Roadmap Pengembangan AI & ML
 
 Fitur mendatang yang sedang disiapkan untuk modul **PlantScan** & **AI Agriculture**:
-- [ ] **Integrasi CameraX**: Mengambil gambar daun secara langsung menggunakan kamera fisik.
+- [x] **Integrasi CameraX & Upload Foto Galeri**: Live preview kamera dengan lifecycle aman (kamera otomatis mati saat keluar layar), jepret foto (`ImageCapture`), kontrol flash/kamera, dan upload foto galeri untuk pengujian.
 - [ ] **TensorFlow Lite (On-Device ML)**: Integrasi model klasifikasi penyakit daun lokal (`.tflite`) untuk pemindaian instan tanpa koneksi internet.
 - [ ] **Gemini Vision API (Cloud LLM)**: Analisis multimodal gambar tanaman untuk diagnosa penyakit secara komprehensif beserta solusi pengobatan berbahasa Indonesia.
 - [ ] **IoT Telemetry Backend**: Integrasi WebSocket / MQTT untuk penerimaan data sensor IoT secara *real-time*.
