@@ -1,10 +1,19 @@
 package com.example.myapplication.ui
 
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
+import android.view.ViewGroup
+import android.webkit.ConsoleMessage
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,9 +27,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
@@ -40,7 +51,6 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Thermostat
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material.icons.outlined.Eco
 import androidx.compose.material.icons.outlined.LocalFlorist
 import androidx.compose.material3.Button
@@ -73,15 +83,17 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.example.myapplication.R
+import com.example.myapplication.data.DigitalTwinControlState
 import com.example.myapplication.ui.theme.AgriTheme
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import java.io.ByteArrayInputStream
+import kotlinx.coroutines.delay
 
 // Digital Twin Theme Colors (theme-aware: follow AgriTheme light/dark)
 val AgriDarkSystemHealth: Color
@@ -100,56 +112,89 @@ fun DigitalTwinScreen(
     onNavigateAnalytics: () -> Unit = {},
     onNavigatePetani: () -> Unit = {},
     onScanClick: () -> Unit = {},
+    controlState: DigitalTwinControlState? = null,
+    onControlStateChange: ((DigitalTwinControlState) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        containerColor = AgriBgColor,
-        bottomBar = {
-            AgriSyncBottomBar(
-                selectedTab = 1, // Tab "Kontrol"
-                onTabSelected = { tab ->
-                    when (tab) {
-                        0 -> onNavigateHome()
-                        1 -> onNavigateControl()
-                        2 -> onNavigateAnalytics()
-                        3 -> onNavigatePetani()
-                    }
-                },
-                onScanClick = onScanClick
-            )
+    var isFullscreenOpen by remember { mutableStateOf(false) }
+    var localControlState by remember { mutableStateOf(DigitalTwinControlState()) }
+    val activeControlState = controlState ?: localControlState
+    val updateControlState: (DigitalTwinControlState) -> Unit = { updated ->
+        if (onControlStateChange != null) {
+            onControlStateChange(updated)
+        } else {
+            localControlState = updated
         }
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            // 1. Top Bar Navigation
-            item {
-                DigitalTwinTopHeader(onBackClick = onBackClick)
-            }
+    }
 
-            // 2. Live Feed Rendering 3D Card
-            item {
-                LiveFeedRenderingCard()
-            }
+    BackHandler(enabled = isFullscreenOpen) {
+        isFullscreenOpen = false
+    }
 
-            // 3. Kendali Ekosistem 2x2 Grid
-            item {
-                EcosystemControlSection()
+    Box(modifier = modifier.fillMaxSize()) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = AgriBgColor,
+            bottomBar = {
+                AgriSyncBottomBar(
+                    selectedTab = 1, // Tab "Kontrol"
+                    onTabSelected = { tab ->
+                        when (tab) {
+                            0 -> onNavigateHome()
+                            1 -> onNavigateControl()
+                            2 -> onNavigateAnalytics()
+                            3 -> onNavigatePetani()
+                        }
+                    },
+                    onScanClick = onScanClick
+                )
             }
+        ) { innerPadding ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                // 1. Top Bar Navigation
+                item {
+                    DigitalTwinTopHeader(onBackClick = onBackClick)
+                }
 
-            // 4. System Health Dark Banner
-            item {
-                SystemHealthBannerCard()
-            }
+                // 2. Live Feed Rendering 3D Card
+                item {
+                    LiveFeedRenderingCard(
+                        controlState = activeControlState,
+                        onOpenFullscreen = { isFullscreenOpen = true }
+                    )
+                }
 
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
+                // 3. Kendali Ekosistem 2x2 Grid
+                item {
+                    EcosystemControlSection(
+                        controlState = activeControlState,
+                        onStateChange = updateControlState
+                    )
+                }
+
+                // 4. System Health Dark Banner
+                item {
+                    SystemHealthBannerCard()
+                }
+
+                item {
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
             }
+        }
+
+        if (isFullscreenOpen) {
+            Interactive3DFullscreenDialog(
+                controlState = activeControlState,
+                onStateChange = updateControlState,
+                onDismiss = { isFullscreenOpen = false }
+            )
         }
     }
 }
@@ -210,17 +255,27 @@ fun DigitalTwinTopHeader(onBackClick: () -> Unit) {
 // 2. LIVE FEED RENDERING 3D CARD WITH SENSOR OVERLAYS
 // ---------------------------------------------------------------------------
 @Composable
-fun LiveFeedRenderingCard() {
-    var isFullscreenOpen by remember { mutableStateOf(false) }
+fun LiveFeedRenderingCard(
+    controlState: DigitalTwinControlState = DigitalTwinControlState(),
+    onOpenFullscreen: (() -> Unit)? = null
+) {
+    var localFullscreenOpen by remember { mutableStateOf(false) }
+    val openViewer = {
+        if (onOpenFullscreen != null) onOpenFullscreen() else localFullscreenOpen = true
+    }
 
-    if (isFullscreenOpen) {
-        Interactive3DFullscreenDialog(onDismiss = { isFullscreenOpen = false })
+    if (onOpenFullscreen == null && localFullscreenOpen) {
+        Interactive3DFullscreenDialog(
+            controlState = controlState,
+            onDismiss = { localFullscreenOpen = false }
+        )
     }
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(380.dp),
+            .height(380.dp)
+            .clickable { openViewer() },
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
@@ -289,7 +344,7 @@ fun LiveFeedRenderingCard() {
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "LIVE FEED RENDERING",
+                        text = "SMART 3D INTERAKTIF • ${controlState.activeCount}/4 AKTIF",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
@@ -303,7 +358,7 @@ fun LiveFeedRenderingCard() {
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(Color.Black.copy(alpha = 0.4f))
-                        .clickable { isFullscreenOpen = true },
+                        .clickable { openViewer() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -319,94 +374,161 @@ fun LiveFeedRenderingCard() {
 }
 
 // ---------------------------------------------------------------------------
-// INTERACTIVE 3D FULLSCREEN DIALOG (REAL-TIME GLB 3D WEBGL MESH RENDERER)
+// INTERACTIVE 3D FULLSCREEN OVERLAY (100% OFFLINE SMART 3D THREE.JS VIEWER)
 // ---------------------------------------------------------------------------
 @Composable
-fun Interactive3DFullscreenDialog(onDismiss: () -> Unit) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false
-        )
+fun Interactive3DFullscreenDialog(
+    controlState: DigitalTwinControlState = DigitalTwinControlState(),
+    onStateChange: (DigitalTwinControlState) -> Unit = {},
+    onDismiss: () -> Unit
+) {
+    var resetNonce by remember { mutableIntStateOf(0) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0B1320))
     ) {
-        Box(
+        // Real-Time Offline Three.js 3D Viewer synced with ecosystem controls
+        Glb3DWebViewer(
+            controlState = controlState,
+            resetCameraNonce = resetNonce,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Top Control Bar Overlay
+        Row(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color(0xFF0B1320))
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(top = 12.dp, start = 16.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Real-Time 3D GLB Model WebGL Viewer
-            Glb3DWebViewer(
-                glbAssetFileName = "hidroponik.glb",
-                modifier = Modifier.fillMaxSize()
-            )
-
-            // Top Control Bar Overlay
-            Row(
+            IconButton(
+                onClick = onDismiss,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 44.dp, start = 20.dp, end = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.55f))
             ) {
-                IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(CircleShape)
-                        .background(Color.Black.copy(alpha = 0.5f))
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = Color.White
-                    )
-                }
-
-                // Live Badge
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = Color.Black.copy(alpha = 0.6f),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.2f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF22C55E))
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = "REAL-TIME 3D GLB VIEW",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
-                        )
-                    }
-                }
-
-                // Empty Spacer for symmetry
-                Spacer(modifier = Modifier.size(42.dp))
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Close",
+                    tint = Color.White
+                )
             }
 
-            // Bottom Instruction Banner
+            // Live Smart 3D Badge
             Surface(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(bottom = 36.dp),
                 shape = RoundedCornerShape(50),
-                color = Color.Black.copy(alpha = 0.7f)
+                color = Color.Black.copy(alpha = 0.65f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF22C55E))
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "SMART 3D DIGITAL TWIN",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        letterSpacing = 0.4.sp
+                    )
+                }
+            }
+
+            IconButton(
+                onClick = { resetNonce++ },
+                modifier = Modifier
+                    .size(42.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.55f))
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Refresh,
+                    contentDescription = "Reset Kamera 3D",
+                    tint = Color.White
+                )
+            }
+        }
+
+        // Bottom Controls + Instruction Banner
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(bottom = 16.dp, start = 16.dp, end = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            // Quick IoT toggles synced directly with the 3D scene & main card
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Black.copy(alpha = 0.72f),
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.14f))
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FullscreenIotToggleChip(
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.Default.WbSunny,
+                        label = "Lampu",
+                        active = controlState.growLightOn,
+                        activeColor = Color(0xFFE879F9),
+                        onClick = { onStateChange(controlState.copy(growLightOn = !controlState.growLightOn)) }
+                    )
+                    FullscreenIotToggleChip(
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.Default.Science,
+                        label = "Nutrisi",
+                        active = controlState.nutritionOn,
+                        activeColor = Color(0xFF4ADE80),
+                        onClick = { onStateChange(controlState.copy(nutritionOn = !controlState.nutritionOn)) }
+                    )
+                    FullscreenIotToggleChip(
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.Default.WaterDrop,
+                        label = "Pompa",
+                        active = controlState.waterPumpOn,
+                        activeColor = Color(0xFF38BDF8),
+                        onClick = { onStateChange(controlState.copy(waterPumpOn = !controlState.waterPumpOn)) }
+                    )
+                    FullscreenIotToggleChip(
+                        modifier = Modifier.weight(1f),
+                        icon = Icons.Default.Air,
+                        label = "Kipas",
+                        active = controlState.fanOn,
+                        activeColor = Color(0xFF93C5FD),
+                        onClick = { onStateChange(controlState.copy(fanOn = !controlState.fanOn)) }
+                    )
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = Color.Black.copy(alpha = 0.65f)
             ) {
                 Text(
-                    text = "💡 Sentuh & Usap layar untuk memutar 3D Mesh 360° | Pinch untuk Zoom",
+                    text = "Sentuh & Usap untuk putar 360° • Pinch Zoom • 100% Offline",
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color.White,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
         }
@@ -414,59 +536,120 @@ fun Interactive3DFullscreenDialog(onDismiss: () -> Unit) {
 }
 
 @Composable
+private fun FullscreenIotToggleChip(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    activeColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = if (active) activeColor.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.08f),
+        border = androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            color = if (active) activeColor.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.12f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = if (active) activeColor else Color.White.copy(alpha = 0.5f),
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = label,
+                fontSize = 10.sp,
+                fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                color = if (active) Color.White else Color.White.copy(alpha = 0.6f)
+            )
+        }
+    }
+}
+
+@Composable
 fun Glb3DWebViewer(
-    glbAssetFileName: String = "hidroponik.glb",
+    controlState: DigitalTwinControlState = DigitalTwinControlState(),
+    resetCameraNonce: Int = 0,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val mainHandler = remember { Handler(Looper.getMainLooper()) }
     var isLoading by remember { mutableStateOf(true) }
+    var isSceneReady by remember { mutableStateOf(false) }
     var hasLoadError by remember { mutableStateOf(false) }
+    var errorDetail by remember { mutableStateOf<String?>(null) }
     var reloadNonce by remember { mutableIntStateOf(0) }
-
-    val htmlContent = remember(glbAssetFileName) {
-        """
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-            <style>
-                body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #0b1320; }
-                model-viewer { width: 100vw; height: 100vh; background-color: #0b1320; }
-            </style>
-            <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
-        </head>
-        <body>
-            <model-viewer
-                src="https://appassets.androidplatform.net/assets/models/$glbAssetFileName"
-                alt="3D Hydroponic Farm Model"
-                auto-rotate
-                camera-controls
-                shadow-intensity="1"
-                exposure="1"
-                bounds="tight">
-            </model-viewer>
-        </body>
-        </html>
-        """.trimIndent()
-    }
 
     val webView = remember(context) {
         WebView(context).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+            setBackgroundColor(android.graphics.Color.parseColor("#0B1320"))
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = true
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+            webChromeClient = object : WebChromeClient() {
+                override fun onConsoleMessage(consoleMessage: ConsoleMessage?): Boolean {
+                    if (consoleMessage != null) {
+                        Log.d(
+                            "Glb3DWebViewer",
+                            "${consoleMessage.messageLevel()}: ${consoleMessage.message()} (line ${consoleMessage.lineNumber()})"
+                        )
+                    }
+                    return super.onConsoleMessage(consoleMessage)
+                }
+            }
+            onResume()
+            resumeTimers()
         }
     }
 
     DisposableEffect(webView) {
+        val jsBridge = AgriViewerJsBridge(
+            onLoaded = {
+                mainHandler.post {
+                    isSceneReady = true
+                    isLoading = false
+                    hasLoadError = false
+                    errorDetail = null
+                }
+            },
+            onError = { message ->
+                mainHandler.post {
+                    errorDetail = message?.takeIf { it.isNotBlank() }
+                        ?: "Model 3D gagal dirender oleh WebGL."
+                    isLoading = false
+                    hasLoadError = true
+                }
+            }
+        )
+        webView.addJavascriptInterface(jsBridge, "AgriBridge")
         onDispose {
+            mainHandler.removeCallbacksAndMessages(null)
             webView.stopLoading()
+            webView.removeJavascriptInterface("AgriBridge")
             webView.destroy()
         }
     }
 
-    LaunchedEffect(webView, htmlContent, reloadNonce) {
+    LaunchedEffect(webView, reloadNonce) {
         isLoading = true
+        isSceneReady = false
         hasLoadError = false
+        errorDetail = null
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
                 view: WebView?,
@@ -474,28 +657,43 @@ fun Glb3DWebViewer(
             ): WebResourceResponse? {
                 val url = request?.url ?: return null
                 if (url.host == "appassets.androidplatform.net") {
-                    val assetPath = url.path?.removePrefix("/assets/") ?: return null
+                    val path = url.path ?: return null
+                    if (path == "/favicon.ico") {
+                        return WebResourceResponse(
+                            "image/x-icon",
+                            null,
+                            404,
+                            "Not Found",
+                            emptyMap(),
+                            ByteArrayInputStream(ByteArray(0))
+                        )
+                    }
+                    val assetPath = path.removePrefix("/assets/")
                     return runCatching {
                         val mimeType = when {
-                            assetPath.endsWith(".glb", ignoreCase = true) -> "model/gltf-binary"
+                            assetPath.endsWith(".html", ignoreCase = true) -> "text/html"
                             assetPath.endsWith(".js", ignoreCase = true) -> "application/javascript"
+                            assetPath.endsWith(".css", ignoreCase = true) -> "text/css"
                             else -> "application/octet-stream"
                         }
-                        WebResourceResponse(mimeType, "UTF-8", context.assets.open(assetPath))
+                        val headers = mapOf(
+                            "Access-Control-Allow-Origin" to "*",
+                            "Access-Control-Allow-Methods" to "GET, OPTIONS",
+                            "Access-Control-Allow-Headers" to "*"
+                        )
+                        WebResourceResponse(
+                            mimeType,
+                            "UTF-8",
+                            200,
+                            "OK",
+                            headers,
+                            context.assets.open(assetPath)
+                        )
+                    }.onFailure { err ->
+                        Log.e("Glb3DWebViewer", "Failed opening asset: $assetPath", err)
                     }.getOrNull()
                 }
                 return super.shouldInterceptRequest(view, request)
-            }
-
-            override fun onPageFinished(view: WebView?, url: String?) {
-                view?.evaluateJavascript(
-                    "(function(){ return !!window.customElements && !!window.customElements.get('model-viewer'); })()"
-                ) { result ->
-                    isLoading = false
-                    if (result != "true") {
-                        hasLoadError = true
-                    }
-                }
             }
 
             override fun onReceivedError(
@@ -503,21 +701,42 @@ fun Glb3DWebViewer(
                 request: WebResourceRequest?,
                 error: WebResourceError?
             ) {
-                if (request?.isForMainFrame == true ||
-                    request?.url?.toString()?.contains("model-viewer") == true
-                ) {
+                if (request?.isForMainFrame == true) {
+                    errorDetail = error?.description?.toString()
+                        ?: "Gagal memuat halaman viewer 3D offline."
                     isLoading = false
                     hasLoadError = true
                 }
             }
         }
-        webView.loadDataWithBaseURL(
-            "https://appassets.androidplatform.net/assets/",
-            htmlContent,
-            "text/html",
-            "UTF-8",
-            null
-        )
+        webView.loadUrl("https://appassets.androidplatform.net/assets/web3d/viewer.html")
+
+        delay(12_000L)
+        if (isLoading && !hasLoadError) {
+            errorDetail = "Waktu inisialisasi renderer 3D habis. Coba muat ulang."
+            isLoading = false
+            hasLoadError = true
+        }
+    }
+
+    LaunchedEffect(webView, isSceneReady, controlState) {
+        if (isSceneReady) {
+            webView.evaluateJavascript(
+                "window.AgriTwin && window.AgriTwin.setIotState({" +
+                    "growLightOn:${controlState.growLightOn}," +
+                    "nutritionOn:${controlState.nutritionOn}," +
+                    "waterPumpOn:${controlState.waterPumpOn}," +
+                    "fanOn:${controlState.fanOn}" +
+                    "});",
+                null
+            )
+        }
+    }
+
+    LaunchedEffect(webView, isSceneReady, resetCameraNonce) {
+        if (isSceneReady && resetCameraNonce > 0) {
+            webView.evaluateJavascript("window.AgriTwin && window.AgriTwin.resetCamera();", null)
+        }
     }
 
     Box(modifier = modifier) {
@@ -546,21 +765,24 @@ fun Glb3DWebViewer(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.WifiOff,
+                            imageVector = Icons.Default.GridView,
                             contentDescription = null,
                             tint = Color(0xFF4ADE80),
                             modifier = Modifier.size(40.dp)
                         )
                         Text(
-                            text = "Renderer 3D Interaktif Membutuhkan Koneksi Internet",
+                            text = "Gagal Menampilkan Renderer 3D Interaktif",
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color.White
+                            color = Color.White,
+                            textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "Menampilkan pratinjau statis lahan hidroponik. Pastikan koneksi aktif lalu muat ulang.",
+                            text = errorDetail
+                                ?: "Menampilkan pratinjau statis lahan hidroponik.",
                             fontSize = 12.sp,
-                            color = Color.White.copy(alpha = 0.8f)
+                            color = Color.White.copy(alpha = 0.85f),
+                            textAlign = TextAlign.Center
                         )
                         Button(
                             onClick = { reloadNonce++ },
@@ -605,6 +827,21 @@ fun Glb3DWebViewer(
     }
 }
 
+private class AgriViewerJsBridge(
+    private val onLoaded: () -> Unit,
+    private val onError: (String?) -> Unit
+) {
+    @JavascriptInterface
+    fun onModelLoaded() {
+        onLoaded()
+    }
+
+    @JavascriptInterface
+    fun onModelError(message: String?) {
+        onError(message)
+    }
+}
+
 @Composable
 fun SensorPillTag(
     modifier: Modifier = Modifier,
@@ -643,12 +880,11 @@ fun SensorPillTag(
 // 3. KENDALI EKOSISTEM 2X2 GRID
 // ---------------------------------------------------------------------------
 @Composable
-fun EcosystemControlSection() {
-    var growLightOn by remember { mutableStateOf(true) }
-    var nutritionOn by remember { mutableStateOf(true) }
-    var waterPumpOn by remember { mutableStateOf(false) }
-    var fanOn by remember { mutableStateOf(false) }
-    val activeCount = listOf(growLightOn, nutritionOn, waterPumpOn, fanOn).count { it }
+fun EcosystemControlSection(
+    controlState: DigitalTwinControlState = DigitalTwinControlState(),
+    onStateChange: (DigitalTwinControlState) -> Unit = {}
+) {
+    val activeCount = controlState.activeCount
 
     Column {
         Row(
@@ -692,23 +928,23 @@ fun EcosystemControlSection() {
                 // Card 1: Lampu Grow
                 ControlCardItem(
                     title = "LAMPU GROW",
-                    value = if (growLightOn) "14:00 - 22:00" else "OFF",
-                    isChecked = growLightOn,
-                    onCheckedChange = { growLightOn = it },
+                    value = if (controlState.growLightOn) "14:00 - 22:00" else "OFF",
+                    isChecked = controlState.growLightOn,
+                    onCheckedChange = { onStateChange(controlState.copy(growLightOn = it)) },
                     icon = Icons.Default.WbSunny,
                     iconBgActive = AgriGreenLight,
-                    progressType = if (growLightOn) 1 else 0
+                    progressType = if (controlState.growLightOn) 1 else 0
                 )
 
                 // Card 3: Nutrisi A/B
                 ControlCardItem(
                     title = "NUTRISI A/B",
-                    value = if (nutritionOn) "Dosing 2.4ml/s" else "OFF",
-                    isChecked = nutritionOn,
-                    onCheckedChange = { nutritionOn = it },
+                    value = if (controlState.nutritionOn) "Dosing 2.4ml/s" else "OFF",
+                    isChecked = controlState.nutritionOn,
+                    onCheckedChange = { onStateChange(controlState.copy(nutritionOn = it)) },
                     icon = Icons.Default.Science,
                     iconBgActive = AgriGreenLight,
-                    progressType = if (nutritionOn) 2 else 0
+                    progressType = if (controlState.nutritionOn) 2 else 0
                 )
             }
 
@@ -720,25 +956,25 @@ fun EcosystemControlSection() {
                 // Card 2: Pompa Air
                 ControlCardItem(
                     title = "POMPA AIR",
-                    value = if (waterPumpOn) "Active • 2.0 L/m" else "OFF",
-                    subtext = if (waterPumpOn) "Flow optimal" else "Next cycle: 18:00",
-                    isChecked = waterPumpOn,
-                    onCheckedChange = { waterPumpOn = it },
+                    value = if (controlState.waterPumpOn) "Active • 2.0 L/m" else "OFF",
+                    subtext = if (controlState.waterPumpOn) "Flow optimal" else "Next cycle: 18:00",
+                    isChecked = controlState.waterPumpOn,
+                    onCheckedChange = { onStateChange(controlState.copy(waterPumpOn = it)) },
                     icon = Icons.Default.WaterDrop,
                     iconBgActive = AgriTheme.colors.blueInfoBg,
-                    progressType = if (waterPumpOn) 1 else 0
+                    progressType = if (controlState.waterPumpOn) 1 else 0
                 )
 
                 // Card 4: Kipas
                 ControlCardItem(
                     title = "KIPAS",
-                    value = if (fanOn) "ON • 1200 RPM" else "Standby",
-                    subtext = if (fanOn) "Sirkulasi aktif" else "Trigger at >26°C",
-                    isChecked = fanOn,
-                    onCheckedChange = { fanOn = it },
+                    value = if (controlState.fanOn) "ON • 1200 RPM" else "Standby",
+                    subtext = if (controlState.fanOn) "Sirkulasi aktif" else "Trigger at >26°C",
+                    isChecked = controlState.fanOn,
+                    onCheckedChange = { onStateChange(controlState.copy(fanOn = it)) },
                     icon = Icons.Default.Air,
                     iconBgActive = AgriTheme.colors.grayBgAlt,
-                    progressType = if (fanOn) 1 else 0
+                    progressType = if (controlState.fanOn) 1 else 0
                 )
             }
         }

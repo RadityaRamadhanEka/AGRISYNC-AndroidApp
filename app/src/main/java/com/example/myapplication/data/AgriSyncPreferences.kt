@@ -25,6 +25,19 @@ data class NotificationSettings(
     val appUpdates: Boolean = false
 )
 
+/**
+ * Persisted ecosystem control toggles synced with DigitalTwinScreen and its 3D scene.
+ */
+data class DigitalTwinControlState(
+    val growLightOn: Boolean = true,
+    val nutritionOn: Boolean = true,
+    val waterPumpOn: Boolean = false,
+    val fanOn: Boolean = false
+) {
+    val activeCount: Int
+        get() = listOf(growLightOn, nutritionOn, waterPumpOn, fanOn).count { it }
+}
+
 enum class FoliageHealthTier {
     UNDETECTED,
     HEALTHY,
@@ -238,6 +251,25 @@ class AgriSyncPreferences(context: Context) {
         return updated
     }
 
+    fun getDigitalTwinControls(): DigitalTwinControlState {
+        val defaults = DigitalTwinControlState()
+        return DigitalTwinControlState(
+            growLightOn = prefs.getBoolean(KEY_DT_GROW_LIGHT, defaults.growLightOn),
+            nutritionOn = prefs.getBoolean(KEY_DT_NUTRITION, defaults.nutritionOn),
+            waterPumpOn = prefs.getBoolean(KEY_DT_WATER_PUMP, defaults.waterPumpOn),
+            fanOn = prefs.getBoolean(KEY_DT_FAN, defaults.fanOn)
+        )
+    }
+
+    fun saveDigitalTwinControls(state: DigitalTwinControlState) {
+        prefs.edit {
+            putBoolean(KEY_DT_GROW_LIGHT, state.growLightOn)
+            putBoolean(KEY_DT_NUTRITION, state.nutritionOn)
+            putBoolean(KEY_DT_WATER_PUMP, state.waterPumpOn)
+            putBoolean(KEY_DT_FAN, state.fanOn)
+        }
+    }
+
     companion object {
         private const val PREFS_NAME = "agrisync_prefs"
         private const val KEY_DARK_MODE = "is_dark_mode"
@@ -251,5 +283,9 @@ class AgriSyncPreferences(context: Context) {
         private const val KEY_NOTIF_UPDATES = "notif_app_updates"
         private const val KEY_IOT_AUTO_MODE = "iot_auto_mode"
         private const val KEY_CUSTOM_DEVICES = "custom_device_serials"
+        private const val KEY_DT_GROW_LIGHT = "dt_grow_light"
+        private const val KEY_DT_NUTRITION = "dt_nutrition"
+        private const val KEY_DT_WATER_PUMP = "dt_water_pump"
+        private const val KEY_DT_FAN = "dt_fan"
     }
 }

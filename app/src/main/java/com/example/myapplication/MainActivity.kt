@@ -60,6 +60,7 @@ class MainActivity : ComponentActivity() {
             var notificationSettings by remember { mutableStateOf(prefs.getNotificationSettings()) }
             var isIotAutoMode by rememberSaveable { mutableStateOf(prefs.isIotAutoMode) }
             var customDevices by remember { mutableStateOf(prefs.getCustomDeviceSerials()) }
+            var digitalTwinControls by remember { mutableStateOf(prefs.getDigitalTwinControls()) }
             var backStack by rememberSaveable { mutableStateOf(intArrayOf(10)) }
             var showWelcomeHelpDialog by remember { mutableStateOf(false) }
 
@@ -171,7 +172,12 @@ class MainActivity : ComponentActivity() {
                             onNavigateControl = { navigateRootTab(8) },
                             onNavigateAnalytics = { navigateRootTab(1) },
                             onNavigatePetani = { navigateRootTab(15) },
-                            onScanClick = { navigateTo(20) }
+                            onScanClick = { navigateTo(20) },
+                            controlState = digitalTwinControls,
+                            onControlStateChange = { updated ->
+                                digitalTwinControls = updated
+                                prefs.saveDigitalTwinControls(updated)
+                            }
                         )
                         3 -> AiRecommendationScreen(
                             onBackClick = { popBack() },
