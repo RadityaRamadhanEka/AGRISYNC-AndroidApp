@@ -171,6 +171,45 @@ class AgriSyncPreferences(context: Context) {
         get() = prefs.getBoolean(KEY_IOT_AUTO_MODE, false)
         set(value) = prefs.edit { putBoolean(KEY_IOT_AUTO_MODE, value) }
 
+    var selectedWeatherCityId: String
+        get() = prefs.getString(KEY_WEATHER_CITY_ID, EastJavaWeatherCatalog.defaultCity.id)
+            ?: EastJavaWeatherCatalog.defaultCity.id
+        set(value) = prefs.edit { putString(KEY_WEATHER_CITY_ID, value) }
+
+    fun saveCachedWeather(snapshot: WeatherSnapshot) {
+        prefs.edit {
+            putString(KEY_WEATHER_CACHE_CITY_ID, snapshot.cityId)
+            putFloat(KEY_WEATHER_CACHE_TEMP_C, snapshot.temperatureC.toFloat())
+            putFloat(KEY_WEATHER_CACHE_APPARENT_C, snapshot.apparentTemperatureC.toFloat())
+            putInt(KEY_WEATHER_CACHE_HUMIDITY, snapshot.humidityPercent)
+            putFloat(KEY_WEATHER_CACHE_WIND_KMH, snapshot.windSpeedKmh.toFloat())
+            putInt(KEY_WEATHER_CACHE_CODE, snapshot.weatherCode)
+            putBoolean(KEY_WEATHER_CACHE_IS_DAY, snapshot.isDay)
+            putString(KEY_WEATHER_CACHE_OBSERVED_TIME, snapshot.observedTimeIso)
+            putLong(KEY_WEATHER_CACHE_FETCHED_AT, snapshot.fetchedAtEpochMs)
+        }
+    }
+
+    fun getCachedWeather(cityId: String): WeatherSnapshot? {
+        val cachedCityId = prefs.getString(KEY_WEATHER_CACHE_CITY_ID, null) ?: return null
+        if (!cachedCityId.equals(cityId, ignoreCase = true)) return null
+        if (!prefs.contains(KEY_WEATHER_CACHE_TEMP_C)) return null
+        val city = EastJavaWeatherCatalog.findById(cachedCityId)
+        return WeatherSnapshot(
+            cityId = city.id,
+            cityName = city.name,
+            temperatureC = prefs.getFloat(KEY_WEATHER_CACHE_TEMP_C, 28f).toDouble(),
+            apparentTemperatureC = prefs.getFloat(KEY_WEATHER_CACHE_APPARENT_C, 28f).toDouble(),
+            humidityPercent = prefs.getInt(KEY_WEATHER_CACHE_HUMIDITY, 70),
+            windSpeedKmh = prefs.getFloat(KEY_WEATHER_CACHE_WIND_KMH, 0f).toDouble(),
+            weatherCode = prefs.getInt(KEY_WEATHER_CACHE_CODE, 0),
+            isDay = prefs.getBoolean(KEY_WEATHER_CACHE_IS_DAY, true),
+            observedTimeIso = prefs.getString(KEY_WEATHER_CACHE_OBSERVED_TIME, "").orEmpty(),
+            fetchedAtEpochMs = prefs.getLong(KEY_WEATHER_CACHE_FETCHED_AT, 0L),
+            isFromCache = true
+        )
+    }
+
     fun getUserProfile(): UserProfile {
         val defaultProfile = UserProfile()
         return UserProfile(
@@ -287,5 +326,15 @@ class AgriSyncPreferences(context: Context) {
         private const val KEY_DT_NUTRITION = "dt_nutrition"
         private const val KEY_DT_WATER_PUMP = "dt_water_pump"
         private const val KEY_DT_FAN = "dt_fan"
+        private const val KEY_WEATHER_CITY_ID = "weather_city_id"
+        private const val KEY_WEATHER_CACHE_CITY_ID = "weather_cache_city_id"
+        private const val KEY_WEATHER_CACHE_TEMP_C = "weather_cache_temp_c"
+        private const val KEY_WEATHER_CACHE_APPARENT_C = "weather_cache_apparent_c"
+        private const val KEY_WEATHER_CACHE_HUMIDITY = "weather_cache_humidity"
+        private const val KEY_WEATHER_CACHE_WIND_KMH = "weather_cache_wind_kmh"
+        private const val KEY_WEATHER_CACHE_CODE = "weather_cache_code"
+        private const val KEY_WEATHER_CACHE_IS_DAY = "weather_cache_is_day"
+        private const val KEY_WEATHER_CACHE_OBSERVED_TIME = "weather_cache_observed_time"
+        private const val KEY_WEATHER_CACHE_FETCHED_AT = "weather_cache_fetched_at"
     }
 }

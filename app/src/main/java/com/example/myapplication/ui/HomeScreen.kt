@@ -20,24 +20,33 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.WaterDrop
@@ -48,15 +57,20 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -68,11 +82,19 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import com.example.myapplication.data.EastJavaCity
+import com.example.myapplication.data.EastJavaWeatherCatalog
+import com.example.myapplication.data.WeatherSnapshot
+import com.example.myapplication.data.WeatherVisualType
+import com.example.myapplication.data.WibTimeUtils
 import com.example.myapplication.ui.theme.AgriTheme
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import kotlin.math.roundToInt
 
 // Design System Colors from Figma Design (theme-aware: follow AgriTheme light/dark)
 val AgriBgColor: Color
@@ -111,9 +133,16 @@ fun AgriSyncHomeScreen(
     onNavigateToScan: () -> Unit = {},
     userName: String = "Raditya",
     userRole: String = "Smart Farm Manager",
+    selectedCity: EastJavaCity = EastJavaWeatherCatalog.defaultCity,
+    weatherSnapshot: WeatherSnapshot? = null,
+    isWeatherLoading: Boolean = false,
+    weatherError: String? = null,
+    onSelectWeatherCity: (EastJavaCity) -> Unit = {},
+    onRefreshWeather: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
+    var showWeatherDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -144,9 +173,12 @@ fun AgriSyncHomeScreen(
             item {
                 TopHeaderSection(
                     onNavigateToSettings = onNavigateToSettings,
-                    onNavigateToAnalytics = onNavigateToAnalytics,
+                    onWeatherClick = { showWeatherDialog = true },
                     userName = userName,
-                    userRole = userRole
+                    userRole = userRole,
+                    selectedCity = selectedCity,
+                    weatherSnapshot = weatherSnapshot,
+                    isWeatherLoading = isWeatherLoading
                 )
             }
 
@@ -191,6 +223,22 @@ fun AgriSyncHomeScreen(
             }
         }
     }
+
+    if (showWeatherDialog) {
+        WeatherDetailAndCityDialog(
+            selectedCity = selectedCity,
+            weatherSnapshot = weatherSnapshot,
+            isWeatherLoading = isWeatherLoading,
+            weatherError = weatherError,
+            onSelectCity = onSelectWeatherCity,
+            onRefresh = onRefreshWeather,
+            onNavigateToAnalytics = {
+                showWeatherDialog = false
+                onNavigateToAnalytics()
+            },
+            onDismiss = { showWeatherDialog = false }
+        )
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -199,9 +247,12 @@ fun AgriSyncHomeScreen(
 @Composable
 fun TopHeaderSection(
     onNavigateToSettings: () -> Unit = {},
-    onNavigateToAnalytics: () -> Unit = {},
+    onWeatherClick: () -> Unit = {},
     userName: String = "Raditya",
-    userRole: String = "Smart Farm Manager"
+    userRole: String = "Smart Farm Manager",
+    selectedCity: EastJavaCity = EastJavaWeatherCatalog.defaultCity,
+    weatherSnapshot: WeatherSnapshot? = null,
+    isWeatherLoading: Boolean = false
 ) {
     // Infinite animation transition for continuous micro-interactions
     val infiniteTransition = rememberInfiniteTransition(label = "HeaderAnimations")
@@ -237,6 +288,10 @@ fun TopHeaderSection(
         label = "DotAlpha"
     )
 
+    val visualType = weatherSnapshot?.visualType ?: WeatherVisualType.CLEAR_DAY
+    val (weatherIcon, weatherTint) = weatherVisualSpec(visualType)
+    val greetingText = remember { WibTimeUtils.currentWibGreeting() }
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -246,6 +301,7 @@ fun TopHeaderSection(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .weight(1f, fill = false)
                 .clip(RoundedCornerShape(16.dp))
                 .clickable { onNavigateToSettings() }
                 .padding(vertical = 4.dp, horizontal = 2.dp)
@@ -304,16 +360,19 @@ fun TopHeaderSection(
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = "Selamat Pagi,",
+                    text = greetingText,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = AgriTextMuted
+                    color = AgriTextMuted,
+                    maxLines = 1
                 )
                 Text(
                     text = userName.ifBlank { "Raditya" },
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = AgriTextDark
+                    color = AgriTextDark,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 // Sleek role badge
                 Surface(
@@ -326,18 +385,22 @@ fun TopHeaderSection(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = AgriGreenDark,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
             }
         }
 
+        Spacer(modifier = Modifier.width(8.dp))
+
         // Right side: Weather Chip & Settings Icon Button
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            // Slim, sleek & animated Weather Chip
+            // Real-time East Java Weather Chip
             Surface(
                 shape = RoundedCornerShape(20.dp),
                 color = AgriTheme.colors.surface,
@@ -345,7 +408,7 @@ fun TopHeaderSection(
                 shadowElevation = 0.dp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(20.dp))
-                    .clickable { onNavigateToAnalytics() }
+                    .clickable { onWeatherClick() }
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -353,34 +416,53 @@ fun TopHeaderSection(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.WbSunny,
+                        imageVector = weatherIcon,
                         contentDescription = "Weather",
-                        tint = AgriOrangeSun,
+                        tint = weatherTint,
                         modifier = Modifier
                             .size(18.dp)
-                            .rotate(sunRotation)
+                            .let { mod ->
+                                if (visualType == WeatherVisualType.CLEAR_DAY) {
+                                    mod.rotate(sunRotation)
+                                } else {
+                                    mod
+                                }
+                            }
                     )
-                    
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(1.dp)
                     ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = weatherSnapshot?.roundedTempC?.let { "$it°C" } ?: "--°C",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = AgriTextDark
+                            )
+                            Text(
+                                text = "•",
+                                fontSize = 10.sp,
+                                color = AgriTextMuted.copy(alpha = 0.6f)
+                            )
+                            Text(
+                                text = weatherSnapshot?.shortConditionLabel
+                                    ?: if (isWeatherLoading) "Memuat" else "Offline",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = AgriTextMuted,
+                                maxLines = 1
+                            )
+                        }
                         Text(
-                            text = "28°C",
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = AgriTextDark
-                        )
-                        Text(
-                            text = "•",
-                            fontSize = 11.sp,
-                            color = AgriTextMuted.copy(alpha = 0.6f)
-                        )
-                        Text(
-                            text = "Cerah",
-                            fontSize = 11.sp,
+                            text = "${selectedCity.name}, Jatim",
+                            fontSize = 9.sp,
                             fontWeight = FontWeight.Medium,
-                            color = AgriTextMuted
+                            color = AgriTextMuted,
+                            maxLines = 1
                         )
                     }
                 }
@@ -403,6 +485,347 @@ fun TopHeaderSection(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun weatherVisualSpec(visualType: WeatherVisualType): Pair<ImageVector, Color> =
+    when (visualType) {
+        WeatherVisualType.CLEAR_DAY -> Icons.Default.WbSunny to AgriOrangeSun
+        WeatherVisualType.CLEAR_NIGHT -> Icons.Default.NightsStay to Color(0xFF5C6BC0)
+        WeatherVisualType.PARTLY_CLOUDY,
+        WeatherVisualType.CLOUDY,
+        WeatherVisualType.FOG -> Icons.Default.Cloud to AgriTextMuted
+        WeatherVisualType.RAIN -> Icons.Default.WaterDrop to AgriBlueWater
+        WeatherVisualType.STORM -> Icons.Default.Thunderstorm to AgriOrangeSun
+    }
+
+@Composable
+private fun WeatherDetailAndCityDialog(
+    selectedCity: EastJavaCity,
+    weatherSnapshot: WeatherSnapshot?,
+    isWeatherLoading: Boolean,
+    weatherError: String?,
+    onSelectCity: (EastJavaCity) -> Unit,
+    onRefresh: () -> Unit,
+    onNavigateToAnalytics: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val visualType = weatherSnapshot?.visualType ?: WeatherVisualType.CLEAR_DAY
+    val (weatherIcon, weatherTint) = weatherVisualSpec(visualType)
+    val wibDateLabel = remember { WibTimeUtils.currentWibDateLabel() }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = AgriTheme.colors.surface,
+            border = BorderStroke(1.dp, AgriBorderLight),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Header Row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Cuaca Jawa Timur",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = AgriTextDark
+                        )
+                        Text(
+                            text = wibDateLabel,
+                            fontSize = 12.sp,
+                            color = AgriTextMuted
+                        )
+                    }
+
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isWeatherLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier
+                                    .padding(end = 8.dp)
+                                    .size(18.dp),
+                                strokeWidth = 2.dp,
+                                color = AgriGreenPrimary
+                            )
+                        } else {
+                            IconButton(
+                                onClick = onRefresh,
+                                modifier = Modifier.size(34.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Refresh,
+                                    contentDescription = "Muat ulang cuaca",
+                                    tint = AgriGreenDark,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+
+                        IconButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Tutup",
+                                tint = AgriTextMuted,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Live Weather Summary Card
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = AgriGreenLight.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, AgriGreenPrimary.copy(alpha = 0.2f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(44.dp)
+                                        .clip(CircleShape)
+                                        .background(AgriTheme.colors.surface),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = weatherIcon,
+                                        contentDescription = null,
+                                        tint = weatherTint,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                }
+                                Column {
+                                    Text(
+                                        text = selectedCity.name,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = AgriTextDark
+                                    )
+                                    Text(
+                                        text = selectedCity.regionNote,
+                                        fontSize = 11.sp,
+                                        color = AgriTextMuted,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    text = weatherSnapshot?.roundedTempC?.let { "$it°C" } ?: "--°C",
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = AgriTextDark
+                                )
+                                Text(
+                                    text = weatherSnapshot?.conditionLabel
+                                        ?: if (isWeatherLoading) "Memuat..." else "Offline",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = AgriGreenDark
+                                )
+                            }
+                        }
+
+                        HorizontalDivider(color = AgriBorderLight)
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            WeatherDialogMetric(
+                                label = "Terasa",
+                                value = weatherSnapshot?.roundedApparentTempC?.let { "$it°C" } ?: "--",
+                                modifier = Modifier.weight(1f)
+                            )
+                            WeatherDialogMetric(
+                                label = "Lembap",
+                                value = weatherSnapshot?.humidityPercent?.let { "$it%" } ?: "--",
+                                modifier = Modifier.weight(1f)
+                            )
+                            WeatherDialogMetric(
+                                label = "Angin",
+                                value = weatherSnapshot?.windSpeedKmh?.let { "${it.roundToInt()} km/j" } ?: "--",
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+
+                        val footerText = when {
+                            weatherError != null -> weatherError
+                            weatherSnapshot != null -> {
+                                val cacheTag = if (weatherSnapshot.isFromCache) " (Cache)" else ""
+                                "Diperbarui ${weatherSnapshot.observedClockWib}$cacheTag • Open-Meteo"
+                            }
+                            else -> "Menunggu data real-time dari Open-Meteo..."
+                        }
+                        Text(
+                            text = footerText,
+                            fontSize = 10.sp,
+                            color = if (weatherError != null) AgriOrangeSun else AgriTextMuted
+                        )
+                    }
+                }
+
+                // City Selector Title
+                Text(
+                    text = "Pilih Lokasi Kebun (Jawa Timur)",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AgriTextDark
+                )
+
+                // Scrollable List of East Java Cities
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 260.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    EastJavaWeatherCatalog.cities.forEach { city ->
+                        val isSelected = city.id == selectedCity.id
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (isSelected) AgriGreenPrimary.copy(alpha = 0.12f)
+                            else AgriTheme.colors.background,
+                            border = BorderStroke(
+                                width = if (isSelected) 1.2.dp else 1.dp,
+                                color = if (isSelected) AgriGreenPrimary else AgriBorderLight
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable { onSelectCity(city) }
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.LocationOn,
+                                        contentDescription = null,
+                                        tint = if (isSelected) AgriGreenDark else AgriTextMuted,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Column {
+                                        Text(
+                                            text = city.name,
+                                            fontSize = 13.sp,
+                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                            color = AgriTextDark
+                                        )
+                                        Text(
+                                            text = city.regionNote,
+                                            fontSize = 10.sp,
+                                            color = AgriTextMuted,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = "Terpilih",
+                                        tint = AgriGreenPrimary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Bottom Actions
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onNavigateToAnalytics) {
+                        Text(
+                            text = "Buka Analitik",
+                            fontWeight = FontWeight.SemiBold,
+                            color = AgriGreenDark
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Button(
+                        onClick = onDismiss,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = AgriGreenPrimary,
+                            contentColor = Color.White
+                        )
+                    ) {
+                        Text(
+                            text = "Tutup",
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherDialogMetric(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = value,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = AgriTextDark
+        )
+        Text(
+            text = label,
+            fontSize = 10.sp,
+            color = AgriTextMuted
+        )
     }
 }
 

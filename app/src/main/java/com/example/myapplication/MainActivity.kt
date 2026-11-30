@@ -15,6 +15,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -25,6 +26,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.myapplication.data.AgriSyncPreferences
+import com.example.myapplication.data.EastJavaWeatherCatalog
+import com.example.myapplication.data.EastJavaWeatherRepository
+import kotlinx.coroutines.delay
 import com.example.myapplication.ui.ActivityLogScreen
 import com.example.myapplication.ui.AgriSyncHomeScreen
 import com.example.myapplication.ui.AiRecommendationScreen
@@ -61,6 +65,15 @@ class MainActivity : ComponentActivity() {
             var isIotAutoMode by rememberSaveable { mutableStateOf(prefs.isIotAutoMode) }
             var customDevices by remember { mutableStateOf(prefs.getCustomDeviceSerials()) }
             var digitalTwinControls by remember { mutableStateOf(prefs.getDigitalTwinControls()) }
+            var selectedWeatherCity by remember {
+                mutableStateOf(EastJavaWeatherCatalog.findById(prefs.selectedWeatherCityId))
+            }
+            var weatherSnapshot by remember {
+                mutableStateOf(prefs.getCachedWeather(selectedWeatherCity.id))
+            }
+            var isWeatherLoading by remember { mutableStateOf(false) }
+            var weatherError by remember { mutableStateOf<String?>(null) }
+            var weatherRefreshNonce by remember { mutableIntStateOf(0) }
             var backStack by rememberSaveable { mutableStateOf(intArrayOf(10)) }
             var showWelcomeHelpDialog by remember { mutableStateOf(false) }
 
@@ -104,6 +117,30 @@ class MainActivity : ComponentActivity() {
                 val style = if (isDarkMode) SystemBarStyle.dark(transparent)
                 else SystemBarStyle.light(transparent, transparent)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+
+            // Fetch real-time East Java weather and refresh every 15 minutes while active
+            LaunchedEffect(selectedWeatherCity.id, weatherRefreshNonce) {
+                while (true) {
+                    isWeatherLoading = true
+                    try {
+                        val result = EastJavaWeatherRepository.fetchCurrentWeather(selectedWeatherCity)
+                        result.onSuccess { snapshot ->
+                            weatherSnapshot = snapshot
+                            weatherError = null
+                            prefs.saveCachedWeather(snapshot)
+                        }.onFailure {
+                            weatherError = if (weatherSnapshot != null) {
+                                "Mode offline • menampilkan data terakhir"
+                            } else {
+                                "Gagal memuat cuaca • cek koneksi internet"
+                            }
+                        }
+                    } finally {
+                        isWeatherLoading = false
+                    }
+                    delay(15 * 60 * 1000L)
+                }
             }
 
             MyApplicationTheme(darkTheme = isDarkMode, dynamicColor = false) {
@@ -156,7 +193,20 @@ class MainActivity : ComponentActivity() {
                             onNavigateToSettings = { navigateTo(16) },
                             onNavigateToScan = { navigateTo(20) },
                             userName = userProfile.fullName,
-                            userRole = userProfile.farmRole
+                            userRole = userProfile.farmRole,
+                            selectedCity = selectedWeatherCity,
+                            weatherSnapshot = weatherSnapshot,
+                            isWeatherLoading = isWeatherLoading,
+                            weatherError = weatherError,
+                            onSelectWeatherCity = { city ->
+                                prefs.selectedWeatherCityId = city.id
+                                weatherSnapshot = prefs.getCachedWeather(city.id)
+                                weatherError = null
+                                selectedWeatherCity = city
+                            },
+                            onRefreshWeather = {
+                                weatherRefreshNonce++
+                            }
                         )
                         1 -> AnalyticsDetailScreen(
                             onBackClick = { popBack() },
